@@ -57,6 +57,8 @@ export function getOrganizationJsonLd() {
       "https://www.youtube.com/@TheCodeBrainsHub",
       "https://techbehemoths.com/company/the-code-brains",
       "https://devstack.thecodebrains.com",
+      "https://soloflow.thecodebrains.com",
+      "https://braindesk.thecodebrains.com",
     ],
     owns: [
       {
@@ -67,6 +69,24 @@ export function getOrganizationJsonLd() {
         operatingSystem: "Web",
         description:
           "A developer enhancement platform by The Code Brains helping software developers sharpen engineering skills, modern tech stacks, and real-world coding workflows.",
+      },
+      {
+        "@type": "WebApplication",
+        name: "SoloFlow by The Code Brains",
+        url: "https://soloflow.thecodebrains.com",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        description:
+          "A streamlined workflow and productivity hub by The Code Brains built for solo founders, freelancers, and lean teams.",
+      },
+      {
+        "@type": "WebApplication",
+        name: "BrainDesk by The Code Brains",
+        url: "https://braindesk.thecodebrains.com",
+        applicationCategory: "ProductivityApplication",
+        operatingSystem: "Web",
+        description:
+          "An intelligent knowledge and operations workspace by The Code Brains for organizing engineering notes, context, and workflows.",
       },
     ],
     contactPoint: [

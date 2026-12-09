@@ -88,6 +88,100 @@ export const PROJECTS_LIST: ProjectItem[] = [
     },
   },
   {
+    id: "soloflow-by-the-code-brains",
+    title: "SoloFlow — Solo Founder & Freelancer Workflow Hub",
+    category: "saas",
+    categoryLabel: "TCB Public Platform",
+    badge: "Live Platform • SoloFlow",
+    clientIndustry: "Productivity & Independent Workflows",
+    shortSnippet:
+      "Built by The Code Brains to help solo builders, freelancers, and lean teams organize tasks, client workflows, and daily execution in one focused workspace.",
+    isAdvanceWebApp: true,
+    liveUrl: "https://soloflow.thecodebrains.com",
+    tags: ["React", "TypeScript", "Vite", "shadcn/ui", "Tailwind CSS"],
+    metrics: [
+      { value: "Live", label: "Public Platform" },
+      { value: "TypeScript", label: "Type-Safe Core" },
+      { value: "Fast", label: "Vite + Edge" },
+    ],
+    problem:
+      "Solo builders and independent operators often juggle bloated enterprise tools that slow down daily planning and client delivery.",
+    solution:
+      "Built SoloFlow (soloflow.thecodebrains.com) with TypeScript, Vite, and shadcn/ui for a fast, distraction-free workflow experience deployed on global edge infrastructure.",
+    webAppFeatures: [
+      "Streamlined task and workflow management tailored for solo operators",
+      "Clean, accessible UI powered by shadcn/ui and Tailwind CSS",
+      "Instant client-side responsiveness with Vite and TypeScript",
+      "Global edge delivery at soloflow.thecodebrains.com",
+    ],
+    architecture: {
+      frontend: "React, TypeScript, Vite, shadcn/ui, Tailwind CSS",
+      backend: "Edge-ready Serverless APIs",
+      database: "Structured workspace state & persistence",
+      aiOrchestration: "Smart workflow & productivity helpers",
+      cloudDeploy: "Cloudflare Workers / Edge CDN on soloflow.thecodebrains.com",
+    },
+    deliverables: [
+      "Live public web platform at https://soloflow.thecodebrains.com",
+      "Responsive desktop and mobile workspace interface",
+      "Modular TypeScript + shadcn/ui component architecture",
+    ],
+    timeline: "Live & Continuously Evolving",
+    clientFeedback: {
+      quote:
+        "SoloFlow gives independent builders a focused command center without enterprise clutter.",
+      author: "The Code Brains Team",
+      role: "Founders & Principal Engineers",
+    },
+  },
+  {
+    id: "braindesk-by-the-code-brains",
+    title: "BrainDesk — Intelligent Knowledge & Operations Workspace",
+    category: "saas",
+    categoryLabel: "TCB Public Platform",
+    badge: "Live Platform • BrainDesk",
+    clientIndustry: "Knowledge Management & Team Ops",
+    shortSnippet:
+      "Built by The Code Brains as a modern workspace for organizing knowledge, engineering notes, and operational workflows in one unified desk.",
+    isAdvanceWebApp: true,
+    liveUrl: "https://braindesk.thecodebrains.com",
+    tags: ["React", "TypeScript", "Vite", "Tailwind CSS", "Edge Deploy"],
+    metrics: [
+      { value: "Live", label: "Public Platform" },
+      { value: "Unified", label: "Knowledge Desk" },
+      { value: "Edge", label: "Global CDN" },
+    ],
+    problem:
+      "Teams and engineers lose hours searching across scattered docs, tickets, and notes when executing fast-moving projects.",
+    solution:
+      "Built BrainDesk (braindesk.thecodebrains.com) as a crisp, high-speed workspace centralizing notes, operational context, and structured workflows.",
+    webAppFeatures: [
+      "Unified workspace for structured knowledge and daily operations",
+      "Sub-second navigation built on Vite and modern React",
+      "Clean, responsive interface designed for focused deep work",
+      "Hosted on global edge at braindesk.thecodebrains.com",
+    ],
+    architecture: {
+      frontend: "React, TypeScript, Vite, Tailwind CSS",
+      backend: "Serverless Edge Runtime",
+      database: "Cloud-hosted workspace & knowledge store",
+      aiOrchestration: "Context-aware workspace indexing",
+      cloudDeploy: "Cloudflare Workers / Edge CDN on braindesk.thecodebrains.com",
+    },
+    deliverables: [
+      "Live public web platform at https://braindesk.thecodebrains.com",
+      "Responsive web workspace for desktop and mobile",
+      "Automated edge deployment pipeline",
+    ],
+    timeline: "Live & Continuously Evolving",
+    clientFeedback: {
+      quote:
+        "BrainDesk brings clarity and speed to how our engineering and operations knowledge stays organized.",
+      author: "The Code Brains Team",
+      role: "Founders & Principal Engineers",
+    },
+  },
+  {
     id: "enterprise-b2b-saas-webapp",
     title: "Enterprise Multi-Tenant B2B SaaS Web Application",
     category: "web-apps",

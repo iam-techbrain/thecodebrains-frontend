@@ -32,6 +32,18 @@ export default function EcosystemHeader() {
       sectionId: "devstack",
       external: true,
     },
+    {
+      label: "SoloFlow",
+      href: "https://soloflow.thecodebrains.com",
+      sectionId: "soloflow",
+      external: true,
+    },
+    {
+      label: "BrainDesk",
+      href: "https://braindesk.thecodebrains.com",
+      sectionId: "braindesk",
+      external: true,
+    },
     { label: "Contact", href: "/contact", sectionId: "contact" },
   ];
 
@@ -99,7 +111,7 @@ export default function EcosystemHeader() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[13px] font-medium text-primary transition-colors hover:bg-blue-50"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 xl:px-2.5 py-1.5 text-[13px] font-medium text-primary transition-colors hover:bg-blue-50 whitespace-nowrap"
                 >
                   <span>{link.label}</span>
                   <ArrowUpRight className="h-3 w-3" />
@@ -111,7 +123,7 @@ export default function EcosystemHeader() {
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
+                  "rounded-lg px-2 xl:px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
                   active
                     ? "bg-slate-100 text-slate-950 font-semibold"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"

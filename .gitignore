@@ -28,3 +28,6 @@ yarn-error.log*
 
 # dynamic runtime data & leads
 /data/leads.json
+
+# cloudflare wrangler
+.wrangler/

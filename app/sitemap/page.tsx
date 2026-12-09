@@ -160,6 +160,33 @@ export default function SitemapPage() {
             href: "/#faq",
             isAnchor: true,
           },
+          {
+            title: "DevStack by The Code Brains",
+            description:
+              "Developer growth and engineering enhancement platform with curated stack guides and workflows.",
+            href: "https://devstack.thecodebrains.com",
+            badge: "LIVE APP",
+            badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            isExternal: true,
+          },
+          {
+            title: "SoloFlow by The Code Brains",
+            description:
+              "Focused workflow and task management workspace for solo founders and independent operators.",
+            href: "https://soloflow.thecodebrains.com",
+            badge: "LIVE APP",
+            badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            isExternal: true,
+          },
+          {
+            title: "BrainDesk by The Code Brains",
+            description:
+              "Unified knowledge and operations workspace for organizing team context and engineering notes.",
+            href: "https://braindesk.thecodebrains.com",
+            badge: "LIVE APP",
+            badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            isExternal: true,
+          },
         ],
       },
       {
