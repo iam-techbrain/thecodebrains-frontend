@@ -463,10 +463,10 @@ export default function AdminDashboardPage() {
       <div className="border-t border-slate-200 p-3">
         <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
-            AA
+            SA
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-bold text-slate-900">Afzal Alam</div>
+            <div className="truncate text-xs font-bold text-slate-900">Super Admin</div>
             <div className="truncate text-[10px] text-slate-500">
               {activeEmail || "afzalalam.afzuu@gmail.com"}
             </div>
@@ -521,9 +521,6 @@ export default function AdminDashboardPage() {
               <h1 className="font-display text-base font-bold text-slate-950 sm:text-lg">
                 Leads Admin Dashboard
               </h1>
-              <p className="hidden text-[11px] text-slate-500 sm:block">
-                Welcome back, <span className="font-semibold text-slate-800">Afzal Alam</span>
-              </p>
             </div>
           </div>
 
@@ -556,9 +553,9 @@ export default function AdminDashboardPage() {
             </Button>
             <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 sm:flex">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
-                AA
+                SA
               </span>
-              <span className="text-xs font-semibold text-slate-800">Afzal Alam</span>
+              <span className="text-xs font-semibold text-slate-800">Super Admin</span>
             </div>
           </div>
         </header>
@@ -913,7 +910,7 @@ export default function AdminDashboardPage() {
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>
                 The Code Brains Admin Console &bull; Managed by{" "}
-                <strong className="text-slate-800">Afzal Alam</strong>
+                <strong className="text-slate-800">Super Admin</strong>
               </span>
             </div>
             <div className="flex items-center gap-4">

@@ -62,9 +62,21 @@ const CREATE_LEADS_TABLE_SQL = `
     page_title TEXT,
     referrer TEXT,
     utm_details TEXT,
-    device_type TEXT
+    device_type TEXT,
+    status TEXT DEFAULT 'new'
   );
 `;
+
+const VALID_LEAD_STATUSES = ["new", "follow_up", "contacted", "converted", "closed"] as const;
+
+async function ensureLeadsSchema(db: D1Database): Promise<void> {
+  await db.prepare(CREATE_LEADS_TABLE_SQL).run();
+  try {
+    await db.prepare("ALTER TABLE leads ADD COLUMN status TEXT DEFAULT 'new'").run();
+  } catch {
+    /* status column already exists */
+  }
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -124,12 +136,12 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     // 1. Save directly to Cloudflare D1 Database (if DB binding is attached)
     if (env.DB) {
       try {
-        await env.DB.prepare(CREATE_LEADS_TABLE_SQL).run();
+        await ensureLeadsSchema(env.DB);
         await env.DB.prepare(
           `INSERT INTO leads (
             id, created_at, name, email, phone, company, source, plan,
-            country, message, page_url, page_title, referrer, utm_details, device_type
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            country, message, page_url, page_title, referrer, utm_details, device_type, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
           .bind(
             leadRecord.id,
@@ -146,7 +158,8 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
             leadRecord.page_title,
             leadRecord.referrer,
             leadRecord.utm_details,
-            leadRecord.device_type
+            leadRecord.device_type,
+            "new"
           )
           .run();
         savedToD1 = true;
@@ -223,7 +236,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
   }
 
   try {
-    await env.DB.prepare(CREATE_LEADS_TABLE_SQL).run();
+    await ensureLeadsSchema(env.DB);
     const { results } = await env.DB.prepare(
       "SELECT * FROM leads ORDER BY created_at DESC LIMIT 100"
     ).all();
@@ -269,5 +282,42 @@ export async function onRequestDelete(context: PagesContext): Promise<Response> 
   } catch (err) {
     console.error("Cloudflare D1 delete error:", err);
     return jsonResponse({ success: false, error: "Failed to delete lead." }, 500);
+  }
+}
+
+// Protected PATCH endpoint to update follow-up status of a lead in Cloudflare D1
+export async function onRequestPatch(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  const auth = isAdminAuthorized(request, env);
+  if (!auth.ok) {
+    return jsonResponse({ error: auth.error }, auth.status);
+  }
+
+  if (!env.DB) {
+    return jsonResponse({ error: "Cloudflare D1 database binding (DB) not configured." }, 500);
+  }
+
+  try {
+    const body = (await request.json().catch(() => ({}))) as {
+      id?: string;
+      status?: string;
+    };
+    const id = cleanText(body.id, 120);
+    const status = cleanText(body.status, 40);
+
+    if (!id || !VALID_LEAD_STATUSES.includes(status as (typeof VALID_LEAD_STATUSES)[number])) {
+      return jsonResponse({ success: false, error: "Valid lead ID and status are required." }, 400);
+    }
+
+    await ensureLeadsSchema(env.DB);
+    await env.DB.prepare("UPDATE leads SET status = ? WHERE id = ?")
+      .bind(status, id)
+      .run();
+
+    return jsonResponse({ success: true, id, status });
+  } catch (err) {
+    console.error("Cloudflare D1 status update error:", err);
+    return jsonResponse({ success: false, error: "Failed to update lead status." }, 500);
   }
 }
