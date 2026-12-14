@@ -14,15 +14,15 @@ export type CountryOption = {
 };
 
 export const GLOBAL_COUNTRIES: CountryOption[] = [
-  { code: "IN", name: "India", dialCode: "+91", flag: "🇮🇳", currency: "INR", symbol: "₹", multiplier: 1, samplePhone: "98765 43210" },
-  { code: "US", name: "USA & Global", dialCode: "+1", flag: "🇺🇸", currency: "USD", symbol: "$", multiplier: 0.0125, samplePhone: "(555) 000-0000" },
-  { code: "AE", name: "UAE / Dubai", dialCode: "+971", flag: "🇦🇪", currency: "AED", symbol: "AED ", multiplier: 0.045, samplePhone: "50 123 4567" },
-  { code: "SA", name: "Saudi Arabia", dialCode: "+966", flag: "🇸🇦", currency: "SAR", symbol: "SAR ", multiplier: 0.046, samplePhone: "50 123 4567" },
-  { code: "GB", name: "United Kingdom", dialCode: "+44", flag: "🇬🇧", currency: "GBP", symbol: "£", multiplier: 0.0098, samplePhone: "7911 123456" },
-  { code: "EU", name: "Europe", dialCode: "+49", flag: "🇪🇺", currency: "EUR", symbol: "€", multiplier: 0.0115, samplePhone: "151 12345678" },
-  { code: "CA", name: "Canada", dialCode: "+1", flag: "🇨🇦", currency: "CAD", symbol: "C$", multiplier: 0.0165, samplePhone: "(416) 000-0000" },
-  { code: "AU", name: "Australia", dialCode: "+61", flag: "🇦🇺", currency: "AUD", symbol: "A$", multiplier: 0.0185, samplePhone: "412 345 678" },
-  { code: "ZA", name: "South Africa", dialCode: "+27", flag: "🇿🇦", currency: "ZAR", symbol: "R ", multiplier: 0.225, samplePhone: "82 123 4567" },
+  { code: "IN", name: "India", dialCode: "+91", flag: "🇮🇳", currency: "INR", symbol: "₹", multiplier: 1, samplePhone: "Enter phone number" },
+  { code: "US", name: "USA & Global", dialCode: "+1", flag: "🇺🇸", currency: "USD", symbol: "$", multiplier: 0.0125, samplePhone: "Enter phone number" },
+  { code: "AE", name: "UAE / Dubai", dialCode: "+971", flag: "🇦🇪", currency: "AED", symbol: "AED ", multiplier: 0.045, samplePhone: "Enter phone number" },
+  { code: "SA", name: "Saudi Arabia", dialCode: "+966", flag: "🇸🇦", currency: "SAR", symbol: "SAR ", multiplier: 0.046, samplePhone: "Enter phone number" },
+  { code: "GB", name: "United Kingdom", dialCode: "+44", flag: "🇬🇧", currency: "GBP", symbol: "£", multiplier: 0.0098, samplePhone: "Enter phone number" },
+  { code: "EU", name: "Europe", dialCode: "+49", flag: "🇪🇺", currency: "EUR", symbol: "€", multiplier: 0.0115, samplePhone: "Enter phone number" },
+  { code: "CA", name: "Canada", dialCode: "+1", flag: "🇨🇦", currency: "CAD", symbol: "C$", multiplier: 0.0165, samplePhone: "Enter phone number" },
+  { code: "AU", name: "Australia", dialCode: "+61", flag: "🇦🇺", currency: "AUD", symbol: "A$", multiplier: 0.0185, samplePhone: "Enter phone number" },
+  { code: "ZA", name: "South Africa", dialCode: "+27", flag: "🇿🇦", currency: "ZAR", symbol: "R ", multiplier: 0.225, samplePhone: "Enter phone number" },
 ];
 
 type GlobalCountryContextType = {
