@@ -114,6 +114,11 @@ export default function Hero() {
   const current = SCENARIOS.find((s) => s.id === activeId) ?? SCENARIOS[0];
 
   useEffect(() => {
+    const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
+    win.CLUTCHCO?.Init?.();
+  }, []);
+
+  useEffect(() => {
     if (!autoCycle) return;
     const order: ScenarioId[] = ["voice", "whatsapp", "invoice"];
     const timer = setInterval(() => {
@@ -181,6 +186,35 @@ export default function Hero() {
             >
               View Services
             </a>
+          </div>
+
+          {/* Verified Partner & Review Badges */}
+          <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-3">
+            <a
+              href="https://techbehemoths.com/company/the-code-brains"
+              target="_blank"
+              rel="noopener"
+              data-techbehemoths-verification=""
+              className="inline-flex h-[46px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+            >
+              <img
+                src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+                alt="TechBehemoths Verification"
+                className="h-7 w-auto object-contain"
+              />
+            </a>
+            <div className="inline-flex h-[46px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
+              <div
+                className="clutch-widget"
+                data-url="https://widget.clutch.co"
+                data-widget-type="1"
+                data-height="40"
+                data-nofollow="false"
+                data-expandifr="true"
+                data-scale="100"
+                data-clutchcompany-id="2785948"
+              />
+            </div>
           </div>
         </div>
 

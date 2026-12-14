@@ -14,6 +14,15 @@ export default function EcosystemHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
+      const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
+      win.CLUTCHCO?.Init?.();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   const navLinks: {
     label: string;
     href: string;
@@ -235,6 +244,33 @@ export default function EcosystemHeader() {
           <span>Get Started</span>
           <ArrowRight className="h-4 w-4" />
         </Button>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-4">
+          <a
+            href="https://techbehemoths.com/company/the-code-brains"
+            target="_blank"
+            rel="noopener"
+            data-techbehemoths-verification=""
+            className="inline-flex h-[42px] items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5"
+          >
+            <img
+              src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+              alt="TechBehemoths Verification"
+              className="h-6 w-auto object-contain"
+            />
+          </a>
+          <div className="inline-flex h-[42px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white px-2">
+            <div
+              className="clutch-widget"
+              data-url="https://widget.clutch.co"
+              data-widget-type="1"
+              data-height="40"
+              data-nofollow="false"
+              data-expandifr="true"
+              data-scale="90"
+              data-clutchcompany-id="2785948"
+            />
+          </div>
+        </div>
       </Sheet>
     </header>
   );

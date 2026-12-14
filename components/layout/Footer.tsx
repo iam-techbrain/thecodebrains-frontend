@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import {
   ShieldCheck,
   Cloud,
@@ -129,6 +130,11 @@ export default function Footer() {
   const { openLeadModal } = useLeadModal();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
+    win.CLUTCHCO?.Init?.();
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -315,14 +321,34 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener"
                 data-techbehemoths-verification=""
-                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 transition-colors hover:border-slate-300"
+                className="inline-flex h-[46px] items-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
               >
                 <img
                   src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
                   alt="TechBehemoths Verification"
-                  className="h-4 w-auto object-contain"
+                  className="h-7 w-auto object-contain"
                 />
               </a>
+              <div className="inline-flex h-[46px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
+                <div
+                  className="clutch-widget"
+                  data-url="https://widget.clutch.co"
+                  data-widget-type="1"
+                  data-height="40"
+                  data-nofollow="false"
+                  data-expandifr="true"
+                  data-scale="100"
+                  data-clutchcompany-id="2785948"
+                />
+              </div>
+              <Script
+                src="https://widget.clutch.co/static/js/widget.js"
+                strategy="afterInteractive"
+                onLoad={() => {
+                  const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
+                  win.CLUTCHCO?.Init?.();
+                }}
+              />
             </div>
           </div>
 

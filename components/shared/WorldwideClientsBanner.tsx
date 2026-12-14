@@ -39,6 +39,35 @@ export default function WorldwideClientsBanner() {
             ))}
           </div>
         </div>
+
+        {/* Verified Partner & Review Badges */}
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <a
+            href="https://techbehemoths.com/company/the-code-brains"
+            target="_blank"
+            rel="noopener"
+            data-techbehemoths-verification=""
+            className="inline-flex h-[34px] items-center rounded-md border border-indigo-200/80 bg-white px-2.5 py-1 shadow-2xs transition-colors hover:border-indigo-300"
+          >
+            <img
+              src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+              alt="TechBehemoths Verification"
+              className="h-5 w-auto object-contain"
+            />
+          </a>
+          <div className="inline-flex h-[34px] items-center overflow-hidden rounded-md border border-indigo-200/80 bg-white px-2 shadow-2xs">
+            <div
+              className="clutch-widget"
+              data-url="https://widget.clutch.co"
+              data-widget-type="1"
+              data-height="40"
+              data-nofollow="false"
+              data-expandifr="true"
+              data-scale="80"
+              data-clutchcompany-id="2785948"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
