@@ -1,62 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-declare global {
-  interface Window {
-    __goodFirmsInitTimer?: ReturnType<typeof setTimeout>;
-  }
-}
-
-export default function GoodFirmsBadge() {
-  const widgetRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = widgetRef.current;
-    if (!el || el.querySelector("iframe")) return;
-
-    if (window.__goodFirmsInitTimer) {
-      clearTimeout(window.__goodFirmsInitTimer);
-    }
-
-    window.__goodFirmsInitTimer = setTimeout(() => {
-      const hasEmptyWidget = Array.from(
-        document.querySelectorAll(".goodfirm-widget")
-      ).some((node) => !node.querySelector("iframe"));
-
-      if (!hasEmptyWidget) return;
-
-      document
-        .querySelectorAll('script[data-goodfirms-loader="true"]')
-        .forEach((s) => s.remove());
-
-      const script = document.createElement("script");
-      script.src = "https://assets.goodfirms.co/assets/js/widget.min.js";
-      script.async = true;
-      script.setAttribute("data-goodfirms-loader", "true");
-      script.onload = () => {
-        const stillEmpty = Array.from(
-          document.querySelectorAll(".goodfirm-widget")
-        ).some((node) => !node.querySelector("iframe"));
-        if (stillEmpty) {
-          document.dispatchEvent(new Event("DOMContentLoaded", { bubbles: true }));
-          window.dispatchEvent(new Event("DOMContentLoaded"));
-          window.dispatchEvent(new Event("load"));
-        }
-      };
-      document.body.appendChild(script);
-    }, 120);
-  }, []);
-
+export default function GoodFirmsBadge({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="inline-flex min-h-[61px] min-w-[220px] shrink-0 items-center justify-center rounded-lg bg-white">
-      <div
-        ref={widgetRef}
-        className="goodfirm-widget"
-        data-widget-type="goodfirms-widget-t9"
-        data-widget-pattern="horizontal-inline"
-        data-height="61"
-        data-company-id="244698"
+    <div
+      className={
+        compact
+          ? "inline-flex h-[50px] w-[184px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"
+          : "inline-flex h-[61px] w-[220px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"
+      }
+    >
+      <iframe
+        title="GoodFirms Widget"
+        frameBorder="0"
+        width="220"
+        height="61"
+        scrolling="no"
+        src="https://widget.goodfirms.co?cid=244698&wt=goodfirms-widget-t9&wp=horizontal-inline"
+        className={compact ? "block origin-center scale-[0.82]" : "block"}
       />
     </div>
   );

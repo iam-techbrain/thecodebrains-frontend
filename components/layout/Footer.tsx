@@ -5,8 +5,6 @@ import Link from "next/link";
 import Script from "next/script";
 import {
   ShieldCheck,
-  Cloud,
-  Lock,
   Linkedin,
   Facebook,
   Youtube,
@@ -277,81 +275,93 @@ export default function Footer() {
           ))}
         </div>
 
-        {/* TIER 3: Clean Single-Line Compliance & Verified Reviews Card */}
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5">
-          <div className="flex flex-col gap-3">
+        {/* TIER 3: Clean Two-Row Compliance & Verified Reviews Card */}
+        <div className="divide-y divide-slate-200/80 rounded-xl border border-slate-200 bg-white">
+          {/* Row 1: Security & Compliance (Cloudflare + MSME) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Security &amp; Compliance
             </span>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
-                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-slate-600" />
-                  <span>ABDM Compliant</span>
-                </Badge>
-                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                  <Cloud className="h-3.5 w-3.5 text-slate-600" />
-                  <span>AWS 99.95% Uptime</span>
-                </Badge>
-                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                  <Lock className="h-3.5 w-3.5 text-slate-600" />
-                  <span>SOC 2 Ready</span>
-                </Badge>
-                <Badge variant="success" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Govt. Registered Entity</span>
-                </Badge>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
+                <span className="text-[11px] font-medium text-slate-500">Secured by</span>
+                <img
+                  src="/images/brand/cloudflare-logo.png"
+                  alt="Cloudflare"
+                  className="h-6 w-auto object-contain"
+                />
               </div>
-              <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
-                <a
-                  href="https://techbehemoths.com/company/the-code-brains"
-                  target="_blank"
-                  rel="noopener"
-                  data-techbehemoths-verification=""
-                  className="inline-flex h-[61px] shrink-0 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
-                >
-                  <img
-                    src="/images/brand/techbehemoths-verified.jpg"
-                    alt="Verified on TechBehemoths"
-                    className="h-9 w-auto object-contain"
-                  />
-                </a>
-                <div className="inline-flex h-[61px] w-[172px] shrink-0 items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 shadow-2xs">
-                  <div
-                    className="clutch-widget"
-                    data-url="https://widget.clutch.co"
-                    data-widget-type="1"
-                    data-height="40"
-                    data-nofollow="false"
-                    data-expandifr="true"
-                    data-scale="100"
-                    data-clutchcompany-id="2785948"
-                  />
+              <div className="inline-flex h-[52px] shrink-0 items-center gap-2.5 rounded-full border border-blue-200 bg-blue-50/90 px-4 py-1.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div className="flex flex-col leading-tight">
+                  <span className="whitespace-nowrap text-[11px] font-bold text-slate-900">
+                    MSME Registered Enterprise (Govt. of India)
+                  </span>
+                  <span className="whitespace-nowrap text-[10px] font-medium text-blue-600">
+                    Udyam Reg. No: UDYAM-BR-26-0248921
+                  </span>
                 </div>
-                <GoodFirmsBadge />
-                <a
-                  href="https://g.page/r/CXXoZFnUFUGrEBM/review"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-[61px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
-                >
-                  <img
-                    src="/images/brand/google-reviews.png"
-                    alt="Google Reviews"
-                    className="h-9 w-auto object-contain"
-                  />
-                </a>
               </div>
-              <Script
-                src="https://widget.clutch.co/static/js/widget.js"
-                strategy="afterInteractive"
-                onLoad={() => {
-                  const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
-                  win.CLUTCHCO?.Init?.();
-                }}
-              />
             </div>
           </div>
+
+          {/* Row 2: Verified & Reviewed */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Verified &amp; Reviewed
+            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://techbehemoths.com/company/the-code-brains"
+                target="_blank"
+                rel="noopener"
+                data-techbehemoths-verification=""
+                className="inline-flex h-[61px] shrink-0 items-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+              >
+                <img
+                  src="/images/brand/techbehemoths-verified.jpg"
+                  alt="Verified on TechBehemoths"
+                  className="h-10 w-auto object-contain"
+                />
+              </a>
+              <div className="inline-flex h-[61px] w-[172px] shrink-0 items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 shadow-2xs">
+                <div
+                  className="clutch-widget"
+                  data-url="https://widget.clutch.co"
+                  data-widget-type="1"
+                  data-height="40"
+                  data-nofollow="false"
+                  data-expandifr="true"
+                  data-scale="100"
+                  data-clutchcompany-id="2785948"
+                />
+              </div>
+              <GoodFirmsBadge />
+              <a
+                href="https://g.page/r/CXXoZFnUFUGrEBM/review"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-[61px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+              >
+                <img
+                  src="/images/brand/google-reviews.png"
+                  alt="Google Reviews"
+                  className="h-11 w-auto object-contain"
+                />
+              </a>
+            </div>
+          </div>
+
+          <Script
+            src="https://widget.clutch.co/static/js/widget.js"
+            strategy="afterInteractive"
+            onLoad={() => {
+              const win = window as unknown as { CLUTCHCO?: { Init?: () => void } };
+              win.CLUTCHCO?.Init?.();
+            }}
+          />
         </div>
 
         {/* TIER 4: Clear, Crisp Tall Editorial Monument Wordmark */}

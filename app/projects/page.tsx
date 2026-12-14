@@ -21,10 +21,8 @@ import {
   LayoutGrid,
   ExternalLink,
 } from "lucide-react";
-import WorldwideClientsBanner from "@/components/shared/WorldwideClientsBanner";
 import EcosystemHeader from "@/components/layout/EcosystemHeader";
 import Footer from "@/components/layout/Footer";
-import DemoFloatWidget from "@/components/shared/DemoFloatWidget";
 import { useLeadModal } from "@/components/providers/LeadModalContext";
 import JsonLd from "@/components/shared/JsonLd";
 import { getProjectsPageJsonLd } from "@/lib/jsonLd";
@@ -69,10 +67,8 @@ export default function ProjectsShowcasePage() {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <main className="min-h-screen overflow-x-hidden w-full max-w-full bg-white text-slate-900 antialiased selection:bg-[#4f46e5] selection:text-white">
+    <main className="min-h-screen overflow-x-hidden w-full max-w-full bg-white text-slate-900 antialiased selection:bg-primary selection:text-white">
       <JsonLd data={getProjectsPageJsonLd()} />
-      {/* 0. Top Worldwide Ticker & Header */}
-      <WorldwideClientsBanner />
       <EcosystemHeader />
 
       {/* Hero Header Section */}
@@ -90,11 +86,11 @@ export default function ProjectsShowcasePage() {
             transition={{ duration: 0.4 }}
             className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6"
           >
-            <Link href="/" className="hover:text-[#4f46e5] transition-colors">
+            <Link href="/" className="hover:text-primary transition-colors">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[#4f46e5] font-bold">Projects &amp; Web Applications</span>
+            <span className="text-primary font-bold">Projects &amp; Web Applications</span>
           </motion.div>
 
           {/* Headline and Intro */}
@@ -103,9 +99,9 @@ export default function ProjectsShowcasePage() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-xs font-bold text-[#4f46e5] shadow-2xs mb-5"
+              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-xs font-bold text-primary shadow-2xs mb-5"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#4f46e5]" />
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span>ADVANCED WEB APPS &amp; ENTERPRISE AI SYSTEMS</span>
             </motion.div>
 
@@ -138,15 +134,15 @@ export default function ProjectsShowcasePage() {
               className="mt-7 flex flex-wrap items-center gap-3 border-t border-slate-200/90 pt-5 text-xs font-semibold text-slate-700"
             >
               <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5">
-                <Code2 className="h-3.5 w-3.5 text-[#4f46e5]" />
+                <Code2 className="h-3.5 w-3.5 text-primary" />
                 Next.js &amp; React Apps
               </span>
               <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5">
-                <Server className="h-3.5 w-3.5 text-[#4f46e5]" />
+                <Server className="h-3.5 w-3.5 text-primary" />
                 Private AWS Cloud
               </span>
               <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#4f46e5]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                 100% Code Ownership
               </span>
             </motion.div>
@@ -166,7 +162,7 @@ export default function ProjectsShowcasePage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === cat.id
-                    ? "bg-[#4f46e5] text-white shadow-sm shadow-[#4f46e5]/25"
+                    ? "bg-primary text-white shadow-sm shadow-primary/25"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
@@ -183,7 +179,7 @@ export default function ProjectsShowcasePage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search projects or stack..."
-              className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#4f46e5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#4f46e5]"
+              className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
             />
             {searchQuery && (
               <button
@@ -204,7 +200,7 @@ export default function ProjectsShowcasePage() {
           {/* Grid Count & Help Label */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600">
-              <LayoutGrid className="h-4 w-4 text-[#4f46e5]" />
+              <LayoutGrid className="h-4 w-4 text-primary" />
               <span>
                 Showing {filteredProjects.length}{" "}
                 {filteredProjects.length === 1 ? "Project" : "Projects"}
@@ -231,7 +227,7 @@ export default function ProjectsShowcasePage() {
                   setSelectedCategory("all");
                   setSearchQuery("");
                 }}
-                className="mt-4 rounded-full bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white shadow-sm"
+                className="mt-4 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-primary/90"
               >
                 Reset Filters
               </button>
@@ -247,17 +243,17 @@ export default function ProjectsShowcasePage() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
                   onClick={() => setSelectedProject(project)}
-                  className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition-all duration-300 hover:border-[#4f46e5]/60 hover:shadow-xl hover:-translate-y-1 cursor-pointer overflow-hidden aspect-auto min-h-[400px]"
+                  className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition-all duration-300 hover:border-primary/60 hover:shadow-xl hover:-translate-y-1 cursor-pointer overflow-hidden aspect-auto min-h-[400px]"
                 >
                   {/* Top Ambient Glow on Hover */}
-                  <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-[#4f46e5]/10 blur-2xl transition-opacity opacity-0 group-hover:opacity-100 duration-500" />
+                  <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-primary/10 blur-2xl transition-opacity opacity-0 group-hover:opacity-100 duration-500" />
 
                   {/* Card Content Top */}
                   <div>
                     {/* Badges Row */}
                     <div className="flex items-center justify-between gap-2 mb-4">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold text-[#4f46e5] border border-blue-200">
-                        <Sparkles className="h-3 w-3 text-[#4f46e5]" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold text-primary border border-blue-200">
+                        <Sparkles className="h-3 w-3 text-primary" />
                         {project.badge}
                       </span>
                       {project.isAdvanceWebApp && (
@@ -274,7 +270,7 @@ export default function ProjectsShowcasePage() {
                     </p>
 
                     {/* Project Title */}
-                    <h3 className="font-display text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#4f46e5] transition-colors leading-snug">
+                    <h3 className="font-display text-xl font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors leading-snug">
                       {project.title}
                     </h3>
 
@@ -318,9 +314,9 @@ export default function ProjectsShowcasePage() {
                     </div>
 
                     {/* Action Button */}
-                    <div className="flex items-center justify-between text-xs font-bold text-[#4f46e5] pt-1">
+                    <div className="flex items-center justify-between text-xs font-bold text-primary pt-1">
                       <span>Click to view full details</span>
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-[#4f46e5] transition-transform group-hover:translate-x-1 group-hover:bg-[#4f46e5] group-hover:text-white">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-primary transition-transform group-hover:translate-x-1 group-hover:bg-primary group-hover:text-white">
                         <ArrowRight className="h-3.5 w-3.5" />
                       </div>
                     </div>
@@ -337,8 +333,8 @@ export default function ProjectsShowcasePage() {
         <div className="mx-auto max-w-7xl">
           <div className="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50/60 via-white to-slate-50 p-8 sm:p-12 lg:p-16 shadow-lg shadow-blue-500/5">
             <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1 text-xs font-bold text-[#4f46e5] mb-4">
-                <Code2 className="h-3.5 w-3.5 text-[#4f46e5]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1 text-xs font-bold text-primary mb-4">
+                <Code2 className="h-3.5 w-3.5 text-primary" />
                 CUSTOM WEB APP ENGINEERING
               </span>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-display leading-tight">
@@ -351,7 +347,7 @@ export default function ProjectsShowcasePage() {
 
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#4f46e5] mb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-primary mb-4">
                   <Cpu className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
@@ -363,7 +359,7 @@ export default function ProjectsShowcasePage() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#4f46e5] mb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-primary mb-4">
                   <Zap className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
@@ -375,7 +371,7 @@ export default function ProjectsShowcasePage() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#4f46e5] mb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-primary mb-4">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
@@ -385,25 +381,6 @@ export default function ProjectsShowcasePage() {
                   Zero recurring platform fees. We transfer all Git repositories, Docker compose scripts, and infrastructure directly to you.
                 </p>
               </div>
-            </div>
-
-            <div className="mt-8 pt-8 border-t border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span className="text-xs sm:text-sm font-semibold text-slate-700">
-                Want a custom web application designed for your operations?
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  openLeadModal({
-                    title: "Custom Web Application Consultation",
-                    source: "Projects Page Web App Band",
-                    defaultNote: "Requesting custom Next.js/React full-stack web application development.",
-                  })
-                }
-                className="rounded-full bg-[#4f46e5] hover:bg-[#4338ca] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
-              >
-                Discuss Web Application Project
-              </button>
             </div>
           </div>
         </div>
@@ -442,8 +419,8 @@ export default function ProjectsShowcasePage() {
 
               {/* Modal Top Tags */}
               <div className="flex flex-wrap items-center gap-2 mb-3 pr-10">
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#4f46e5] border border-blue-200">
-                  <Sparkles className="h-3 w-3 text-[#4f46e5]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-primary border border-blue-200">
+                  <Sparkles className="h-3 w-3 text-primary" />
                   {selectedProject.badge}
                 </span>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
@@ -462,7 +439,7 @@ export default function ProjectsShowcasePage() {
               </h2>
               <div className="mt-2 flex items-center gap-3 text-xs font-semibold text-slate-500">
                 <span className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#4f46e5]" />
+                  <Clock className="h-3.5 w-3.5 text-primary" />
                   Turnaround: {selectedProject.timeline}
                 </span>
                 <span>&bull;</span>
@@ -496,8 +473,8 @@ export default function ProjectsShowcasePage() {
                 </div>
 
                 <div className="rounded-2xl border border-blue-200/80 bg-blue-50/30 p-5">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4f46e5] flex items-center gap-1.5 mb-2">
-                    <span className="h-2 w-2 rounded-full bg-[#4f46e5]" />
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-primary flex items-center gap-1.5 mb-2">
+                    <span className="h-2 w-2 rounded-full bg-primary" />
                     Engineered Custom Solution
                   </span>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -509,7 +486,7 @@ export default function ProjectsShowcasePage() {
               {/* Web App Core Features Checklist */}
               <div className="mt-8">
                 <h3 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
-                  <Code2 className="h-4 w-4 text-[#4f46e5]" />
+                  <Code2 className="h-4 w-4 text-primary" />
                   Web Application &amp; UI Architecture Capabilities
                 </h3>
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -518,7 +495,7 @@ export default function ProjectsShowcasePage() {
                       key={fIdx}
                       className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
                     >
-                      <CheckCircle2 className="h-4 w-4 text-[#4f46e5] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
                   ))}
@@ -528,7 +505,7 @@ export default function ProjectsShowcasePage() {
               {/* Technical Architecture Breakdown */}
               <div className="mt-8 rounded-2xl bg-slate-900 p-5 sm:p-6 text-white">
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#668fff] mb-4 flex items-center gap-2">
-                  <Terminal className="h-4 w-4 text-[#4f46e5]" />
+                  <Terminal className="h-4 w-4 text-primary" />
                   Technical Stack &amp; Architecture Blueprint
                 </h3>
                 <div className="grid gap-3 text-xs sm:text-sm">
@@ -557,7 +534,7 @@ export default function ProjectsShowcasePage() {
 
               {/* Verified Client Feedback Quote */}
               <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#4f46e5]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-primary">
                   <Quote className="h-5 w-5" />
                 </div>
                 <div>
@@ -615,7 +592,6 @@ export default function ProjectsShowcasePage() {
       </AnimatePresence>
 
       <Footer />
-      <DemoFloatWidget />
     </main>
   );
 }

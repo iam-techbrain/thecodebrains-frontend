@@ -189,12 +189,12 @@ export default function Hero() {
               target="_blank"
               rel="noopener"
               data-techbehemoths-verification=""
-              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
+              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
             >
               <img
                 src="/images/brand/techbehemoths-verified.jpg"
                 alt="Verified on TechBehemoths"
-                className="h-9 w-auto object-contain"
+                className="h-10 w-auto object-contain"
               />
             </a>
             <div className="inline-flex h-[61px] w-[178px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 shadow-2xs">
@@ -214,12 +214,12 @@ export default function Hero() {
               href="https://g.page/r/CXXoZFnUFUGrEBM/review"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
+              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
             >
               <img
                 src="/images/brand/google-reviews.png"
                 alt="Google Reviews"
-                className="h-9 w-auto object-contain"
+                className="h-11 w-auto object-contain"
               />
             </a>
           </div>

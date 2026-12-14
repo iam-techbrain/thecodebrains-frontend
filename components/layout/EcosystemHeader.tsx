@@ -69,12 +69,12 @@ export default function EcosystemHeader() {
     href: string;
     sectionId: string;
   }[] = [
-    { label: "Solutions", href: "/#services", sectionId: "services" },
-    { label: "Platform", href: "/#automations", sectionId: "automations" },
-    { label: "Work", href: "/projects", sectionId: "projects" },
+    { label: "Services", href: "/#services", sectionId: "services" },
+    { label: "Automations", href: "/#automations", sectionId: "automations" },
+    { label: "Projects", href: "/projects", sectionId: "projects" },
     { label: "Integrations", href: "/#integrations", sectionId: "integrations" },
-    { label: "Approach", href: "/#how-it-works", sectionId: "how-it-works" },
-    { label: "Insights", href: "/blog", sectionId: "blog" },
+    { label: "How It Works", href: "/#how-it-works", sectionId: "how-it-works" },
+    { label: "Blog", href: "/blog", sectionId: "blog" },
     { label: "Contact", href: "/contact", sectionId: "contact" },
   ];
 
