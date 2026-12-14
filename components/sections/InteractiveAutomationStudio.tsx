@@ -39,31 +39,31 @@ type Scenario = {
 
 const SCENARIOS: Scenario[] = [
   {
-    id: "voice",
-    tabLabel: "Voice Telephony",
-    title: "Autonomous Voice Telephony",
-    badge: "<350ms",
-    triggerName: "Inbound Customer Call",
-    triggerType: "Twilio SIP",
+    id: "rag",
+    tabLabel: "RAG Knowledge",
+    title: "Private RAG Knowledge Vault",
+    badge: "Verified",
+    triggerName: "Technical Support Query",
+    triggerType: "Zendesk / Chat",
     steps: [
-      { name: "Streaming STT", tech: "Deepgram Nova-2", latency: "74ms", desc: "Real-time speech capture" },
-      { name: "RAG Lookup", tech: "Qdrant + LangChain", latency: "38ms", desc: "Private context retrieval" },
-      { name: "Intent Engine", tech: "Claude 3.5 / GPT-4o", latency: "142ms", desc: "Deterministic routing" },
-      { name: "Voice Output", tech: "ElevenLabs Turbo", latency: "62ms", desc: "Natural human prosody" },
-      { name: "CRM Sync", tech: "HubSpot / Calendar", latency: "28ms", desc: "Live booking & log sync" },
+      { name: "Embed Query", tech: "Cohere Embed-v3", latency: "22ms", desc: "Hybrid semantic search" },
+      { name: "Vector Fetch", tech: "Pinecone / Qdrant", latency: "34ms", desc: "Top-k chunk retrieval" },
+      { name: "Reranker", tech: "Cohere Rerank v3", latency: "41ms", desc: "Precision score filter" },
+      { name: "Synthesizer", tech: "GPT-4o + Citations", latency: "170ms", desc: "Source-grounded reply" },
+      { name: "Dispatch", tech: "Zendesk / Intercom", latency: "28ms", desc: "Instant ticket response" },
     ],
     logs: [
-      "[00:00.074] SIP_STREAM: Inbound audio frame connected via Twilio trunk",
-      "[00:00.112] STT_NOVA2: Transcribed request to reschedule enterprise demo",
-      "[00:00.150] RAG_VAULT: Matched calendar slot #CAL-8842 (score=0.984)",
-      "[00:00.292] LLM_CORE: Confirmed Thursday 3:00 PM slot with guardrails",
-      "[00:00.344] SYNC_DONE: Calendar invite & HubSpot record updated live",
+      "[00:00.022] QUERY_IN: Received enterprise compliance & SLA question",
+      "[00:00.056] VECTOR_DB: Retrieved 12 candidate chunks from private vault",
+      "[00:00.097] RERANKER: Selected top 2 authoritative policy sections",
+      "[00:00.267] LLM_REPLY: Drafted grounded answer citing Section 4.2",
+      "[00:00.295] DISPATCH: Delivered verified response with source links",
     ],
     metrics: {
-      speed: "316ms",
-      accuracy: "99.8%",
-      monthlySavings: "30+ hrs/wk",
-      eventsPerHour: "1,200 calls",
+      speed: "295ms",
+      accuracy: "99.9%",
+      monthlySavings: "35+ hrs/wk",
+      eventsPerHour: "25K queries",
     },
   },
   {
@@ -95,38 +95,38 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
-    id: "rag",
-    tabLabel: "RAG Knowledge",
-    title: "Private RAG Knowledge Vault",
-    badge: "Verified",
-    triggerName: "Technical Support Query",
-    triggerType: "Zendesk / Chat",
+    id: "voice",
+    tabLabel: "Voice Telephony",
+    title: "Autonomous Voice Telephony",
+    badge: "<350ms",
+    triggerName: "Inbound Customer Call",
+    triggerType: "Twilio SIP",
     steps: [
-      { name: "Embed Query", tech: "Cohere Embed-v3", latency: "22ms", desc: "Hybrid semantic search" },
-      { name: "Vector Fetch", tech: "Pinecone / Qdrant", latency: "34ms", desc: "Top-k chunk retrieval" },
-      { name: "Reranker", tech: "Cohere Rerank v3", latency: "41ms", desc: "Precision score filter" },
-      { name: "Synthesizer", tech: "GPT-4o + Citations", latency: "170ms", desc: "Source-grounded reply" },
-      { name: "Dispatch", tech: "Zendesk / Intercom", latency: "28ms", desc: "Instant ticket response" },
+      { name: "Streaming STT", tech: "Deepgram Nova-2", latency: "74ms", desc: "Real-time speech capture" },
+      { name: "RAG Lookup", tech: "Qdrant + LangChain", latency: "38ms", desc: "Private context retrieval" },
+      { name: "Intent Engine", tech: "Claude 3.5 / GPT-4o", latency: "142ms", desc: "Deterministic routing" },
+      { name: "Voice Output", tech: "ElevenLabs Turbo", latency: "62ms", desc: "Natural human prosody" },
+      { name: "CRM Sync", tech: "HubSpot / Calendar", latency: "28ms", desc: "Live booking & log sync" },
     ],
     logs: [
-      "[00:00.022] QUERY_IN: Received enterprise compliance & SLA question",
-      "[00:00.056] VECTOR_DB: Retrieved 12 candidate chunks from private vault",
-      "[00:00.097] RERANKER: Selected top 2 authoritative policy sections",
-      "[00:00.267] LLM_REPLY: Drafted grounded answer citing Section 4.2",
-      "[00:00.295] DISPATCH: Delivered verified response with source links",
+      "[00:00.074] SIP_STREAM: Inbound audio frame connected via Twilio trunk",
+      "[00:00.112] STT_NOVA2: Transcribed request to reschedule enterprise demo",
+      "[00:00.150] RAG_VAULT: Matched calendar slot #CAL-8842 (score=0.984)",
+      "[00:00.292] LLM_CORE: Confirmed Thursday 3:00 PM slot with guardrails",
+      "[00:00.344] SYNC_DONE: Calendar invite & HubSpot record updated live",
     ],
     metrics: {
-      speed: "295ms",
-      accuracy: "99.9%",
-      monthlySavings: "35+ hrs/wk",
-      eventsPerHour: "25K queries",
+      speed: "316ms",
+      accuracy: "99.8%",
+      monthlySavings: "30+ hrs/wk",
+      eventsPerHour: "1,200 calls",
     },
   },
 ];
 
 export default function InteractiveAutomationStudio() {
   const { openLeadModal } = useLeadModal();
-  const [activeScenarioId, setActiveScenarioId] = useState<string>("voice");
+  const [activeScenarioId, setActiveScenarioId] = useState<string>("rag");
   const [activeStep, setActiveStep] = useState<number>(2);
 
   const scenario =

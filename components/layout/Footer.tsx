@@ -268,7 +268,7 @@ export default function Footer() {
                   className="h-6 w-auto object-contain"
                 />
               </div>
-              <div className="inline-flex h-[52px] shrink-0 items-center gap-2.5 rounded-full border border-blue-200 bg-blue-50/90 px-4 py-1.5">
+              <div className="inline-flex h-[52px] shrink-0 items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50/90 px-4 py-1.5">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white">
                   <ShieldCheck className="h-4 w-4" />
                 </span>
@@ -315,7 +315,6 @@ export default function Footer() {
                   data-clutchcompany-id="2785948"
                 />
               </div>
-              <GoodFirmsBadge />
               <a
                 href="https://g.page/r/CXXoZFnUFUGrEBM/review"
                 target="_blank"
@@ -328,6 +327,7 @@ export default function Footer() {
                   className="h-11 w-auto object-contain"
                 />
               </a>
+              <GoodFirmsBadge />
             </div>
           </div>
 
@@ -356,7 +356,7 @@ export default function Footer() {
         {/* TIER 5: Clean Single-Line Legal & Copyright Bar */}
         <div className="flex flex-col items-center justify-between gap-4 pt-6 sm:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 sm:justify-start">
-            <span className="whitespace-nowrap">
+            <span className="whitespace-nowrap" suppressHydrationWarning>
               &copy; {new Date().getFullYear()} The Code Brains (TCB)
             </span>
             <span className="text-slate-300">&bull;</span>
