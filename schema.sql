@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS leads (
   page_title TEXT,
   referrer TEXT,
   utm_details TEXT,
-  device_type TEXT
+  device_type TEXT,
+  status TEXT DEFAULT 'new'
 );
 
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads (created_at DESC);

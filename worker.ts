@@ -2,7 +2,12 @@
 // Static pages (./out) are served directly from Cloudflare Edge Assets (unlimited & free).
 // API routes (/api/*) run here with Cloudflare D1 (binding: DB) + optional webhook notifications.
 
-import { onRequestDelete, onRequestGet, onRequestPost } from "./functions/api/leads";
+import {
+  onRequestDelete,
+  onRequestGet,
+  onRequestPatch,
+  onRequestPost,
+} from "./functions/api/leads";
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -45,11 +50,14 @@ const worker = {
       if (request.method === "DELETE") {
         return onRequestDelete(pagesContext);
       }
+      if (request.method === "PATCH") {
+        return onRequestPatch(pagesContext);
+      }
       return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
         status: 405,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          Allow: "GET, POST, DELETE",
+          Allow: "GET, POST, PATCH, DELETE",
         },
       });
     }

@@ -56,7 +56,38 @@ interface LeadRecord {
   referrer: string | null;
   utm_details: string | null;
   device_type: string | null;
+  status?: string | null;
 }
+
+type LeadStatus = "new" | "follow_up" | "contacted" | "converted" | "closed";
+
+const STATUS_OPTIONS: { value: LeadStatus; label: string; style: string }[] = [
+  {
+    value: "new",
+    label: "New Lead",
+    style: "border-amber-200 bg-amber-50 text-amber-700",
+  },
+  {
+    value: "follow_up",
+    label: "Follow-up Taken",
+    style: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  },
+  {
+    value: "contacted",
+    label: "Contacted",
+    style: "border-blue-200 bg-blue-50 text-primary",
+  },
+  {
+    value: "converted",
+    label: "Converted",
+    style: "border-emerald-300 bg-emerald-100 text-emerald-800",
+  },
+  {
+    value: "closed",
+    label: "Closed",
+    style: "border-slate-200 bg-slate-100 text-slate-600",
+  },
+];
 
 type AdminTab = "overview" | "leads" | "analytics";
 
@@ -73,10 +104,12 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [countryFilter, setCountryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
   const fetchLeads = useCallback(
     async (token: string, email = "") => {
@@ -159,6 +192,39 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleStatusChange = async (lead: LeadRecord, nextStatus: LeadStatus) => {
+    setUpdatingStatusId(lead.id);
+    setError("");
+    try {
+      const res = await fetch("/api/leads", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": activeToken,
+          "x-admin-email": activeEmail,
+        },
+        body: JSON.stringify({ id: lead.id, status: nextStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setError(data.error || "Failed to update follow-up status.");
+        return;
+      }
+      setLeads((prev) =>
+        prev.map((item) =>
+          item.id === lead.id ? { ...item, status: nextStatus } : item
+        )
+      );
+      if (selectedLead?.id === lead.id) {
+        setSelectedLead((prev) => (prev ? { ...prev, status: nextStatus } : null));
+      }
+    } catch {
+      setError("Network error while updating status.");
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
   const uniqueCountries = useMemo(() => {
     const set = new Set<string>();
     leads.forEach((l) => {
@@ -170,16 +236,19 @@ export default function AdminDashboardPage() {
   const filteredLeads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return leads.filter((l) => {
+      const normalizedStatus = (l.status || "new") as LeadStatus;
       const matchesCountry =
         countryFilter === "all" || (l.country || "") === countryFilter;
+      const matchesStatus =
+        statusFilter === "all" || normalizedStatus === statusFilter;
       const matchesQuery =
         !q ||
         [l.name, l.email, l.phone, l.company, l.plan, l.country, l.message, l.id]
           .filter(Boolean)
           .some((val) => String(val).toLowerCase().includes(q));
-      return matchesCountry && matchesQuery;
+      return matchesCountry && matchesStatus && matchesQuery;
     });
-  }, [leads, searchQuery, countryFilter]);
+  }, [leads, searchQuery, countryFilter, statusFilter]);
 
   const todayCount = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10);
@@ -702,19 +771,35 @@ export default function AdminDashboardPage() {
                     />
                   </div>
 
-                  <select
-                    value={countryFilter}
-                    onChange={(e) => setCountryFilter(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 focus:border-primary focus:outline-none"
-                    aria-label="Filter by country"
-                  >
-                    <option value="all">All Countries ({leads.length})</option>
-                    {uniqueCountries.map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 focus:border-primary focus:outline-none"
+                      aria-label="Filter by follow-up status"
+                    >
+                      <option value="all">All Statuses</option>
+                      {STATUS_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      value={countryFilter}
+                      onChange={(e) => setCountryFilter(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 focus:border-primary focus:outline-none"
+                      aria-label="Filter by country"
+                    >
+                      <option value="all">All Countries ({leads.length})</option>
+                      {uniqueCountries.map((country) => (
+                        <option key={country} value={country}>
+                          {country}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <Card className="overflow-hidden rounded-2xl border-slate-200 bg-white">
@@ -730,6 +815,7 @@ export default function AdminDashboardPage() {
                             <th className="px-4 py-3.5">Lead</th>
                             <th className="px-4 py-3.5">Contact</th>
                             <th className="px-4 py-3.5">Topics / Plan</th>
+                            <th className="px-4 py-3.5">Follow-up Status</th>
                             <th className="px-4 py-3.5">Country</th>
                             <th className="px-4 py-3.5">Date</th>
                             <th className="px-4 py-3.5 text-right">Action</th>
@@ -756,6 +842,34 @@ export default function AdminDashboardPage() {
                                 <Badge variant="subtle" className="max-w-[220px] truncate text-[11px]">
                                   {lead.plan || lead.source || "General"}
                                 </Badge>
+                              </td>
+                              <td
+                                className="px-4 py-3.5"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {(() => {
+                                  const currentStatus = (lead.status || "new") as LeadStatus;
+                                  const opt =
+                                    STATUS_OPTIONS.find((o) => o.value === currentStatus) ??
+                                    STATUS_OPTIONS[0];
+                                  return (
+                                    <select
+                                      value={currentStatus}
+                                      disabled={updatingStatusId === lead.id}
+                                      onChange={(e) =>
+                                        handleStatusChange(lead, e.target.value as LeadStatus)
+                                      }
+                                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer ${opt.style}`}
+                                      aria-label={`Follow-up status for ${lead.name}`}
+                                    >
+                                      {STATUS_OPTIONS.map((o) => (
+                                        <option key={o.value} value={o.value} className="bg-white text-slate-900">
+                                          {o.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  );
+                                })()}
                               </td>
                               <td className="px-4 py-3.5 text-xs text-slate-600">
                                 {lead.country || "—"}
@@ -878,7 +992,24 @@ export default function AdminDashboardPage() {
               </pre>
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-600">Status:</span>
+                <select
+                  value={(selectedLead.status || "new") as LeadStatus}
+                  disabled={updatingStatusId === selectedLead.id}
+                  onChange={(e) =>
+                    handleStatusChange(selectedLead, e.target.value as LeadStatus)
+                  }
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary focus:outline-none"
+                >
+                  {STATUS_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <Button
                 type="button"
                 variant="outline"
