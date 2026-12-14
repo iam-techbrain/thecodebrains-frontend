@@ -56,6 +56,7 @@ export function getOrganizationJsonLd() {
       "https://www.facebook.com/profile.php?id=61590711261508",
       "https://www.youtube.com/@TheCodeBrainsHub",
       "https://techbehemoths.com/company/the-code-brains",
+      "https://www.goodfirms.co/company/the-code-brains",
       "https://devstack.thecodebrains.com",
       "https://soloflow.thecodebrains.com",
       "https://braindesk.thecodebrains.com",

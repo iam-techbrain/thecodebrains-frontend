@@ -1,5 +1,6 @@
 import EcosystemHeader from "@/components/layout/EcosystemHeader";
 import Hero from "@/components/sections/Hero";
+import ReviewedAcrossWeb from "@/components/sections/ReviewedAcrossWeb";
 import AIAgentsListSection from "@/components/sections/AIAgentsListSection";
 import InteractiveAutomationStudio from "@/components/sections/InteractiveAutomationStudio";
 import RealProjectsRealResults from "@/components/sections/RealProjectsRealResults";
@@ -28,6 +29,9 @@ export default function HomePage() {
 
       {/* 2. Instant-Clarity Hero + Calm Live Automation Diagram */}
       <Hero />
+
+      {/* 2b. Reviewed Across The Web Strip */}
+      <ReviewedAcrossWeb />
 
       {/* 3. Core AI Services Catalog */}
       <AIAgentsListSection />
