@@ -209,7 +209,6 @@ export default function Hero() {
                 data-clutchcompany-id="2785948"
               />
             </div>
-            <GoodFirmsBadge />
             <a
               href="https://g.page/r/CXXoZFnUFUGrEBM/review"
               target="_blank"
@@ -222,6 +221,7 @@ export default function Hero() {
                 className="h-11 w-auto object-contain"
               />
             </a>
+            <GoodFirmsBadge />
           </div>
         </div>
 
