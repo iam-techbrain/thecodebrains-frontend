@@ -25,7 +25,20 @@ import {
   Database,
   CheckCircle2,
 } from "lucide-react";
-import { Button, Badge, Card } from "@/components/ui";
+import {
+  Button,
+  Badge,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Separator,
+  Sheet,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui";
 
 interface LeadRecord {
   id: string;
@@ -163,7 +176,6 @@ export default function AdminLeadsDashboard() {
     return leads.filter((l) => new Date(l.created_at).getTime() >= cutoff).length;
   }, [leads]);
 
-  // 7-Day Trend Data for Chart
   const dailyChartData = useMemo(() => {
     const days: { key: string; label: string; count: number }[] = [];
     for (let i = 6; i >= 0; i--) {
@@ -179,7 +191,6 @@ export default function AdminLeadsDashboard() {
 
   const maxDailyCount = Math.max(...dailyChartData.map((d) => d.count), 1);
 
-  // Topics / Plan Breakdown
   const topicBreakdown = useMemo(() => {
     const map = new Map<string, number>();
     leads.forEach((l) => {
@@ -195,7 +206,6 @@ export default function AdminLeadsDashboard() {
       .slice(0, 6);
   }, [leads]);
 
-  // Country Breakdown
   const countryBreakdown = useMemo(() => {
     const map = new Map<string, number>();
     leads.forEach((l) => {
@@ -274,19 +284,15 @@ export default function AdminLeadsDashboard() {
   if (!activeToken) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-        <Card className="w-full max-w-md rounded-2xl border-slate-200 bg-white p-7 shadow-sm">
-          <div className="mb-6 flex items-center justify-between">
+        <Card className="w-full max-w-md rounded-2xl border-slate-200 bg-white shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-primary">
                 <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="font-display text-lg font-bold text-slate-900">
-                  TCB Admin Console
-                </h1>
-                <p className="text-xs text-slate-500">
-                  Cloudflare D1 Protected Portal
-                </p>
+                <CardTitle className="text-lg">TCB Admin Console</CardTitle>
+                <CardDescription>Cloudflare D1 Protected Portal</CardDescription>
               </div>
             </div>
             <Link
@@ -296,211 +302,218 @@ export default function AdminLeadsDashboard() {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Site</span>
             </Link>
-          </div>
+          </CardHeader>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
-              >
-                Admin Email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="Enter your admin email"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
-                required
-              />
-            </div>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+                >
+                  Admin Email
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="afzal@gmail.com"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                  required
+                />
+              </div>
 
-            <div>
-              <label
-                htmlFor="admin-token"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
-              >
-                Admin Password
-              </label>
-              <input
-                id="admin-token"
-                type="password"
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-                placeholder="Enter your admin password"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
-                required
-              />
-            </div>
+              <div>
+                <label
+                  htmlFor="admin-token"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+                >
+                  Admin Password
+                </label>
+                <input
+                  id="admin-token"
+                  type="password"
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder="Enter your admin password"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                  required
+                />
+              </div>
 
-            {error && (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                {error}
-              </p>
-            )}
+              {error && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {error}
+                </p>
+              )}
 
-            <Button type="submit" disabled={loading} className="w-full rounded-lg">
-              {loading ? "Verifying..." : "Sign In to Dashboard"}
-            </Button>
-          </form>
+              <Button type="submit" disabled={loading} className="w-full rounded-lg">
+                {loading ? "Verifying..." : "Sign In to Dashboard"}
+              </Button>
+            </form>
+          </CardContent>
         </Card>
       </main>
     );
   }
 
-  const navItems: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "overview", label: "Dashboard Overview", icon: LayoutDashboard },
+  const navItems: {
+    id: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "leads", label: "All Leads", icon: Users },
-    { id: "analytics", label: "Analytics & Graphs", icon: BarChart3 },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
   ];
 
-  const SidebarContent = () => (
-    <div className="flex h-full flex-col justify-between bg-slate-950 text-slate-200">
+  const SidebarNav = ({ isMobile = false }: { isMobile?: boolean }) => (
+    <div className="flex h-full flex-col justify-between bg-white text-slate-700">
       <div>
-        {/* Brand Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/icon.png"
-              alt="The Code Brains"
-              className="h-8 w-8 rounded-full object-contain"
-            />
-            <div>
-              <div className="font-display text-sm font-bold text-white">
-                The Code Brains
-              </div>
-              <div className="text-[10px] font-medium uppercase tracking-wider text-blue-400">
-                Admin Dashboard
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Navigation Links */}
-        <nav className="space-y-1 px-3 py-5">
-          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Workspace
+        {!isMobile && (
+          <div className="flex h-16 items-center border-b border-slate-200 px-5">
+            <Link href="/" className="flex items-center gap-2.5">
+              <img
+                src="/images/brand/tcb-logo.png"
+                alt="The Code Brains"
+                className="h-8 w-auto object-contain"
+              />
+              <span className="sr-only">The Code Brains</span>
+            </Link>
           </div>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenuOpen(false);
-                }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-slate-400 hover:bg-slate-900 hover:text-white"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+        )}
 
-          <div className="px-3 pt-6 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="px-3 py-4">
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Admin Console
+          </p>
+          <nav className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? "bg-blue-50 text-primary"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <Separator className="my-4" />
+
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Quick Links
+          </p>
+          <div className="space-y-1">
+            <Link
+              href="/"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
+            >
+              <span>Live Website</span>
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            </Link>
+            <Link
+              href="/projects"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
+            >
+              <span>Projects Page</span>
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            </Link>
+            <Link
+              href="/contact"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
+            >
+              <span>Contact Form</span>
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            </Link>
           </div>
-          <Link
-            href="/"
-            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
-          >
-            <span>Live Website</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/contact"
-            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
-          >
-            <span>Contact Form</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-        </nav>
+        </div>
       </div>
 
-      {/* Admin Profile Card at Bottom */}
-      <div className="border-t border-slate-800 p-4">
-        <div className="flex items-center gap-3 rounded-xl bg-slate-900 p-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-            AA
+      {/* White Admin Profile Footer inside Sidebar */}
+      <div className="border-t border-slate-200 p-3">
+        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
+            SA
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-bold text-white">Afzal Alam</div>
-            <div className="truncate text-[10px] text-slate-400">
+            <div className="truncate text-xs font-bold text-slate-900">Super Admin</div>
+            <div className="truncate text-[10px] text-slate-500">
               {activeEmail || "afzalalam.afzuu@gmail.com"}
             </div>
           </div>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={handleLogout}
-          className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-red-400 transition-colors hover:bg-red-950/50 hover:text-red-300 cursor-pointer"
+          className="mt-2 w-full justify-center gap-1.5 rounded-lg border-slate-200 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span>Sign Out</span>
-        </button>
+        </Button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">
-        <div className="sticky top-0 h-screen">
-          <SidebarContent />
-        </div>
+    <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900">
+      {/* Fixed Non-Scrolling White Sidebar */}
+      <aside className="hidden h-full w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <SidebarNav />
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative z-10 w-64 max-w-[80vw]">
-            <SidebarContent />
-          </div>
-        </div>
-      )}
+      {/* Mobile Sidebar via shadcn Sheet */}
+      <Sheet
+        open={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+        title="The Code Brains Admin"
+      >
+        <SidebarNav isMobile />
+      </Sheet>
 
-      {/* Main Content Area (Header + Body + Footer) */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Scrollable Main Content Column */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         {/* Top Admin Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
+              className="h-9 w-9 rounded-lg border-slate-200 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
-            </button>
+            </Button>
             <div>
               <h1 className="font-display text-base font-bold text-slate-950 sm:text-lg">
-                {navItems.find((n) => n.id === activeTab)?.label}
+                Leads Admin Dashboard
               </h1>
-              <p className="hidden text-[11px] text-slate-500 sm:block">
-                Welcome back, <span className="font-semibold text-slate-800">Afzal Alam</span>
-              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 md:inline-flex">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Badge variant="success" className="hidden gap-1.5 px-2.5 py-1 text-[11px] md:inline-flex">
               <Database className="h-3 w-3" />
-              <span>D1 Live</span>
-            </span>
+              <span>D1 Connected</span>
+            </Badge>
             <Button
               type="button"
               variant="outline"
@@ -525,180 +538,208 @@ export default function AdminLeadsDashboard() {
             </Button>
             <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 sm:flex">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
-                AA
+                SA
               </span>
-              <span className="text-xs font-semibold text-slate-800">Afzal Alam</span>
+              <span className="text-xs font-semibold text-slate-800">Super Admin</span>
             </div>
           </div>
         </header>
 
-        {/* Dashboard Body */}
+        {/* Main Body */}
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl space-y-6">
+            {/* shadcn Tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Tabs
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val as AdminTab)}
+              >
+                <TabsList>
+                  <TabsTrigger value="overview" className="gap-1.5 text-xs">
+                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    <span>Overview</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="leads" className="gap-1.5 text-xs">
+                    <Users className="h-3.5 w-3.5" />
+                    <span>All Leads</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="analytics" className="gap-1.5 text-xs">
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    <span>Analytics</span>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
             {error && (
               <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
                 {error}
               </p>
             )}
 
-            {/* KPI Summary Cards */}
+            {/* KPI Cards */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <Card className="rounded-2xl border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500">Total Leads</span>
+              <Card className="rounded-2xl border-slate-200 bg-white">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardDescription className="text-xs font-semibold">Total Leads</CardDescription>
                   <Users className="h-4 w-4 text-primary" />
-                </div>
-                <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">
-                  {leads.length}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Stored in D1</div>
+                </CardHeader>
+                <CardContent>
+                  <div className="font-display text-3xl font-extrabold text-slate-950">
+                    {leads.length}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">Stored in D1</p>
+                </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500">Today&apos;s Leads</span>
+              <Card className="rounded-2xl border-slate-200 bg-white">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardDescription className="text-xs font-semibold">Today&apos;s Leads</CardDescription>
                   <Sparkles className="h-4 w-4 text-emerald-600" />
-                </div>
-                <div className="mt-2 font-display text-3xl font-extrabold text-emerald-600">
-                  {todayCount}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Last 24 hours</div>
+                </CardHeader>
+                <CardContent>
+                  <div className="font-display text-3xl font-extrabold text-emerald-600">
+                    {todayCount}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">Last 24 hours</p>
+                </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500">Last 7 Days</span>
-                  <TrendingUp className="h-4 w-4 text-blue-600" />
-                </div>
-                <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">
-                  {weekCount}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Weekly inquiries</div>
+              <Card className="rounded-2xl border-slate-200 bg-white">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardDescription className="text-xs font-semibold">Last 7 Days</CardDescription>
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                </CardHeader>
+                <CardContent>
+                  <div className="font-display text-3xl font-extrabold text-slate-950">
+                    {weekCount}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">Weekly inquiries</p>
+                </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500">Countries</span>
+              <Card className="rounded-2xl border-slate-200 bg-white">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardDescription className="text-xs font-semibold">Countries</CardDescription>
                   <Globe className="h-4 w-4 text-primary" />
-                </div>
-                <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">
-                  {uniqueCountries.length}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Global reach</div>
+                </CardHeader>
+                <CardContent>
+                  <div className="font-display text-3xl font-extrabold text-slate-950">
+                    {uniqueCountries.length}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">Global reach</p>
+                </CardContent>
               </Card>
             </div>
 
-            {/* Graphs Section (Shown on Overview & Analytics) */}
+            {/* Graphs Section */}
             {(activeTab === "overview" || activeTab === "analytics") && (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* 7-Day Bar Chart */}
-                <Card className="rounded-2xl border-slate-200 bg-white p-6 lg:col-span-7">
-                  <div className="mb-5 flex items-center justify-between">
+                <Card className="rounded-2xl border-slate-200 bg-white lg:col-span-7">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0">
                     <div>
-                      <h2 className="font-display text-base font-bold text-slate-950">
-                        7-Day Lead Trend
-                      </h2>
-                      <p className="text-xs text-slate-500">
+                      <CardTitle className="text-base">7-Day Lead Trend</CardTitle>
+                      <CardDescription className="text-xs">
                         Daily incoming consultation requests
-                      </p>
+                      </CardDescription>
                     </div>
                     <Badge variant="subtle" className="text-[11px]">
                       Last 7 Days
                     </Badge>
-                  </div>
-
-                  <div className="flex h-48 items-end justify-between gap-2 pt-4">
-                    {dailyChartData.map((day) => {
-                      const heightPct = Math.round((day.count / maxDailyCount) * 100);
-                      return (
-                        <div
-                          key={day.key}
-                          className="group flex flex-1 flex-col items-center gap-2"
-                        >
-                          <span className="text-[11px] font-bold text-slate-700">
-                            {day.count}
-                          </span>
-                          <div className="flex h-32 w-full items-end justify-center rounded-lg bg-slate-100/80 p-1">
-                            <div
-                              style={{ height: `${Math.max(heightPct, day.count > 0 ? 12 : 4)}%` }}
-                              className={`w-full rounded-md transition-all duration-300 ${
-                                day.count > 0
-                                  ? "bg-primary group-hover:bg-blue-700"
-                                  : "bg-slate-200"
-                              }`}
-                            />
-                          </div>
-                          <span className="text-[10px] font-medium text-slate-500">
-                            {day.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
-
-                {/* Topics & Country Breakdown */}
-                <Card className="rounded-2xl border-slate-200 bg-white p-6 lg:col-span-5">
-                  <h2 className="font-display text-base font-bold text-slate-950">
-                    Top Requested Topics
-                  </h2>
-                  <p className="mb-4 text-xs text-slate-500">
-                    Breakdown by service &amp; region
-                  </p>
-
-                  <div className="space-y-3">
-                    {topicBreakdown.length === 0 ? (
-                      <p className="text-xs text-slate-400">No data yet.</p>
-                    ) : (
-                      topicBreakdown.map((item) => {
-                        const pct = Math.round((item.count / Math.max(leads.length, 1)) * 100);
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex h-48 items-end justify-between gap-2 pt-2">
+                      {dailyChartData.map((day) => {
+                        const heightPct = Math.round((day.count / maxDailyCount) * 100);
                         return (
-                          <div key={item.label} className="space-y-1">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="truncate font-semibold text-slate-700">
-                                {item.label}
-                              </span>
-                              <span className="font-mono text-[11px] text-slate-500">
-                                {item.count} ({pct}%)
-                              </span>
-                            </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            key={day.key}
+                            className="group flex flex-1 flex-col items-center gap-2"
+                          >
+                            <span className="text-[11px] font-bold text-slate-700">
+                              {day.count}
+                            </span>
+                            <div className="flex h-32 w-full items-end justify-center rounded-lg bg-slate-100/80 p-1">
                               <div
-                                style={{ width: `${pct}%` }}
-                                className="h-full rounded-full bg-primary"
+                                style={{
+                                  height: `${Math.max(heightPct, day.count > 0 ? 14 : 4)}%`,
+                                }}
+                                className={`w-full rounded-md transition-all duration-300 ${
+                                  day.count > 0
+                                    ? "bg-primary group-hover:bg-blue-700"
+                                    : "bg-slate-200"
+                                }`}
                               />
                             </div>
+                            <span className="text-[10px] font-medium text-slate-500">
+                              {day.label}
+                            </span>
                           </div>
                         );
-                      })
-                    )}
-                  </div>
-
-                  {countryBreakdown.length > 0 && (
-                    <div className="mt-6 border-t border-slate-100 pt-4">
-                      <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-                        By Country
-                      </h3>
-                      <div className="flex flex-wrap gap-1.5">
-                        {countryBreakdown.map((c) => (
-                          <span
-                            key={c.label}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700"
-                          >
-                            <span>{c.label}</span>
-                            <span className="rounded-full bg-white px-1.5 text-[10px] font-bold text-primary">
-                              {c.count}
-                            </span>
-                          </span>
-                        ))}
-                      </div>
+                      })}
                     </div>
-                  )}
+                  </CardContent>
+                </Card>
+
+                <Card className="rounded-2xl border-slate-200 bg-white lg:col-span-5">
+                  <CardHeader>
+                    <CardTitle className="text-base">Top Requested Topics</CardTitle>
+                    <CardDescription className="text-xs">
+                      Breakdown by service &amp; region
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {topicBreakdown.length === 0 ? (
+                        <p className="text-xs text-slate-400">No data yet.</p>
+                      ) : (
+                        topicBreakdown.map((item) => {
+                          const pct = Math.round(
+                            (item.count / Math.max(leads.length, 1)) * 100
+                          );
+                          return (
+                            <div key={item.label} className="space-y-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="truncate font-semibold text-slate-700">
+                                  {item.label}
+                                </span>
+                                <span className="font-mono text-[11px] text-slate-500">
+                                  {item.count} ({pct}%)
+                                </span>
+                              </div>
+                              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                  style={{ width: `${pct}%` }}
+                                  className="h-full rounded-full bg-primary"
+                                />
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {countryBreakdown.length > 0 && (
+                      <div className="mt-5 border-t border-slate-100 pt-4">
+                        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          By Country
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {countryBreakdown.map((c) => (
+                            <Badge key={c.label} variant="subtle" className="gap-1.5 text-[11px]">
+                              <span>{c.label}</span>
+                              <span className="font-bold text-primary">{c.count}</span>
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
                 </Card>
               </div>
             )}
 
-            {/* Leads Table Section (Shown on Overview & All Leads) */}
+            {/* Leads Table */}
             {(activeTab === "overview" || activeTab === "leads") && (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -786,13 +827,13 @@ export default function AdminLeadsDashboard() {
         </main>
 
         {/* Admin Footer */}
-        <footer className="border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+        <footer className="shrink-0 border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>
                 The Code Brains Admin Console &bull; Managed by{" "}
-                <strong className="text-slate-800">Afzal Alam</strong>
+                <strong className="text-slate-800">Super Admin</strong>
               </span>
             </div>
             <div className="flex items-center gap-4">
@@ -813,15 +854,17 @@ export default function AdminLeadsDashboard() {
       {/* Lead Details Modal */}
       {selectedLead && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <button
+          <Card className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border-slate-200 bg-white p-6 shadow-xl">
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               onClick={() => setSelectedLead(null)}
-              className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-4 top-4 h-8 w-8 rounded-lg"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
 
             <div className="pr-8">
               <Badge variant="subtle" className="mb-2 font-mono text-[10px]">
@@ -868,7 +911,7 @@ export default function AdminLeadsDashboard() {
                 {selectedLead.message || "No message provided."}
               </pre>
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>
