@@ -48,27 +48,6 @@ const FOOTER_COLUMNS: { heading: string; links: FooterLink[] }[] = [
   {
     heading: "Resources",
     links: [
-      {
-        name: "DevStack",
-        href: "https://devstack.thecodebrains.com",
-        badge: "FREE",
-        badgeVariant: "success",
-        external: true,
-      },
-      {
-        name: "SoloFlow",
-        href: "https://soloflow.thecodebrains.com",
-        badge: "LIVE",
-        badgeVariant: "success",
-        external: true,
-      },
-      {
-        name: "BrainDesk",
-        href: "https://braindesk.thecodebrains.com",
-        badge: "LIVE",
-        badgeVariant: "success",
-        external: true,
-      },
       { name: "Projects", href: "/projects", badge: "LIVE", badgeVariant: "subtle" },
       { name: "Blog", href: "/blog", badge: "NEW", badgeVariant: "subtle" },
       { name: "Live Demo", href: "/#automations" },
@@ -80,8 +59,6 @@ const FOOTER_COLUMNS: { heading: string; links: FooterLink[] }[] = [
     links: [
       { name: "About TCB", href: "/#services" },
       { name: "Contact", href: "/contact" },
-      { name: "Careers", href: "/contact", badge: "HIRING", badgeVariant: "success" },
-      { name: "Partners", href: "mailto:contact@thecodebrains.com" },
       { name: "Sitemap", href: "/sitemap" },
     ],
   },
