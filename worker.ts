@@ -13,6 +13,8 @@ interface WorkerEnv {
   DB?: Parameters<typeof onRequestPost>[0]["env"]["DB"];
   LEADS_WEBHOOK_URL?: string;
   LEADS_ADMIN_TOKEN?: string;
+  ADMIN_PASSWORD?: string;
+  ADMIN_EMAIL?: string;
 }
 
 interface WorkerExecutionContext {

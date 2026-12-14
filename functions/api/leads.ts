@@ -17,6 +17,8 @@ interface Env {
   DB?: D1Database;
   LEADS_WEBHOOK_URL?: string;
   LEADS_ADMIN_TOKEN?: string;
+  ADMIN_PASSWORD?: string;
+  ADMIN_EMAIL?: string;
 }
 
 interface PagesContext {
@@ -188,16 +190,23 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 export async function onRequestGet(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
-  if (!env.LEADS_ADMIN_TOKEN) {
-    return jsonResponse({ error: "Admin leads endpoint is not enabled." }, 403);
+  const expectedToken = env.ADMIN_PASSWORD || env.LEADS_ADMIN_TOKEN;
+  if (!expectedToken) {
+    return jsonResponse({ error: "Admin password is not configured." }, 403);
   }
 
   const url = new URL(request.url);
   const providedToken =
     request.headers.get("x-admin-token") || url.searchParams.get("token") || "";
+  const providedEmail = (request.headers.get("x-admin-email") || "").trim().toLowerCase();
+  const expectedEmail = (env.ADMIN_EMAIL || "").trim().toLowerCase();
 
-  if (!providedToken || providedToken !== env.LEADS_ADMIN_TOKEN) {
-    return jsonResponse({ error: "Unauthorized" }, 401);
+  if (expectedEmail && providedEmail !== expectedEmail) {
+    return jsonResponse({ error: "Invalid email or password." }, 401);
+  }
+
+  if (!providedToken || providedToken !== expectedToken) {
+    return jsonResponse({ error: "Invalid email or password." }, 401);
   }
 
   if (!env.DB) {
