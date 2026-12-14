@@ -76,12 +76,12 @@ const SOCIALS = [
   {
     icon: Linkedin,
     label: "LinkedIn",
-    href: "https://www.linkedin.com/company/145366833/",
+    href: "https://www.linkedin.com/company/the-code-brains",
   },
   {
     icon: Facebook,
     label: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61590711261508",
+    href: "https://www.facebook.com/people/The-Code-Brains/61590711261508/",
   },
   {
     icon: Youtube,

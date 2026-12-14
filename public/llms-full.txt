@@ -47,7 +47,7 @@
 
 ## 5. Official Profiles & Ecosystem Platforms
 - DevStack (Developer Enhancement Platform): https://devstack.thecodebrains.com
-- LinkedIn: https://www.linkedin.com/company/145366833/
+- LinkedIn: https://www.linkedin.com/company/the-code-brains
 - YouTube: https://www.youtube.com/@TheCodeBrainsHub
-- Facebook: https://www.facebook.com/profile.php?id=61590711261508
+- Facebook: https://www.facebook.com/people/The-Code-Brains/61590711261508/
 - TechBehemoths: https://techbehemoths.com/company/the-code-brains

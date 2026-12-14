@@ -81,7 +81,7 @@ const PLATFORMS: ReviewPlatformCard[] = [
   },
   {
     name: "LinkedIn",
-    href: "https://www.linkedin.com/company/145366833/",
+    href: "https://www.linkedin.com/company/the-code-brains",
     subtitle: "Official Company Page",
     badgeBg: "bg-white",
     icon: (

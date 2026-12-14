@@ -52,8 +52,8 @@ export function getOrganizationJsonLd() {
       "Document AI & OCR Automation",
     ],
     sameAs: [
-      "https://www.linkedin.com/company/145366833/",
-      "https://www.facebook.com/profile.php?id=61590711261508",
+      "https://www.linkedin.com/company/the-code-brains",
+      "https://www.facebook.com/people/The-Code-Brains/61590711261508/",
       "https://www.youtube.com/@TheCodeBrainsHub",
       "https://techbehemoths.com/company/the-code-brains",
       "https://www.goodfirms.co/company/the-code-brains",
