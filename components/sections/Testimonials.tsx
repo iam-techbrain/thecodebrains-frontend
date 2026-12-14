@@ -1,47 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import {
-  Card,
-  Badge,
-  InfiniteMovingCards,
-  type InfiniteMovingCardItem,
-} from "@/components/ui";
-
-const MOVING_REVIEWS: InfiniteMovingCardItem[] = [
-  {
-    name: "Rajesh Sharma",
-    title: "Director & Founder • Apex EduVentures, Jaipur",
-    metric: "45% Higher Inquiries Conversion",
-    avatarText: "RS",
-    quote:
-      "TCB engineered a custom voice calling and automated lead outreach agent for our team. It qualifies inbound leads and triggers instant personalized follow-ups within seconds.",
-  },
-  {
-    name: "Vikram Patel",
-    title: "Managing Partner • Patel Logistics & Trade, Ahmedabad",
-    metric: "Zero Manual Data Entry",
-    avatarText: "VP",
-    quote:
-      "TCB designed an automated invoice reconciliation and dispatch pipeline connected to our ERP. It extracts PO numbers with OCR and sends instant dispatch confirmations.",
-  },
-  {
-    name: "Sneha Kulkarni",
-    title: "Head of Operations • NovaScale Commerce, Bengaluru",
-    metric: "35+ Hours Saved / Week",
-    avatarText: "SK",
-    quote:
-      "TCB built an autonomous AI customer support and lead qualification workflow for us. It resolves 75% of customer inquiries 24/7 across web chat and ticketing without manual intervention.",
-  },
-  {
-    name: "Amitabh Verma",
-    title: "Chief Operating Officer • Zenith Healthcare, Delhi NCR",
-    metric: "1-Click Financial Excel Export",
-    avatarText: "AV",
-    quote:
-      "TCB centralized our multi-center billing, patient records, and expense ledgers into a single unified dashboard. Our team generates CA-ready Excel and GST reports in 1 click.",
-  },
-];
+import { Card, Badge } from "@/components/ui";
 
 export default function Testimonials() {
   return (
@@ -85,11 +45,6 @@ export default function Testimonials() {
             <div className="mt-1 text-xs font-medium text-slate-500">Autonomous Agent Uptime</div>
           </div>
         </Card>
-
-        {/* Aceternity Infinite Moving Cards Marquee */}
-        <div className="mt-10">
-          <InfiniteMovingCards items={MOVING_REVIEWS} speed="slow" />
-        </div>
       </div>
     </section>
   );
