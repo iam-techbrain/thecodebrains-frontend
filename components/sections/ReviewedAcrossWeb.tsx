@@ -13,6 +13,33 @@ interface ReviewPlatformCard {
 
 const PLATFORMS: ReviewPlatformCard[] = [
   {
+    name: "Google Reviews",
+    href: "https://g.page/r/CXXoZFnUFUGrEBM/review",
+    subtitle: "Verified Google Profile",
+    rating: "5.0",
+    badgeBg: "bg-white",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+        <path
+          fill="#4285F4"
+          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+        />
+      </svg>
+    ),
+  },
+  {
     name: "Clutch",
     href: "https://widget.clutch.co/widgets/get/1?ref_domain=thecodebrains.com&uid=2785948",
     subtitle: "Verified Profile • Review Us",
@@ -29,48 +56,53 @@ const PLATFORMS: ReviewPlatformCard[] = [
     href: "https://techbehemoths.com/company/the-code-brains",
     subtitle: "Verified Agency Profile",
     rating: "Verified",
-    badgeBg: "bg-[#1d4ed8]",
+    badgeBg: "bg-white",
     icon: (
-      <span className="font-display text-sm font-black tracking-tight text-white">
-        TB
-      </span>
+      <img
+        src="/images/brand/techbehemoths-icon.jpg"
+        alt="TechBehemoths"
+        className="h-6 w-6 object-contain"
+      />
     ),
   },
   {
     name: "GoodFirms",
     href: "https://www.goodfirms.co/company/the-code-brains",
     subtitle: "Company Profile • Reviews",
-    rating: "Verified",
-    badgeBg: "bg-[#2563eb]",
+    rating: "5.0",
+    badgeBg: "bg-[#111827]",
     icon: (
-      <span className="font-display text-sm font-black tracking-tight text-white">
-        GF
-      </span>
+      <img
+        src="/images/brand/goodfirms-icon.png"
+        alt="GoodFirms"
+        className="h-6 w-6 object-contain"
+      />
     ),
   },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/company/145366833/",
     subtitle: "Official Company Page",
-    badgeBg: "bg-[#0a66c2]",
+    badgeBg: "bg-white",
     icon: (
-      <span className="font-display text-sm font-extrabold text-white">in</span>
+      <img
+        src="/images/brand/linkedin-icon.jpg"
+        alt="LinkedIn"
+        className="h-7 w-7 rounded object-contain"
+      />
     ),
   },
   {
     name: "YouTube",
     href: "https://www.youtube.com/@TheCodeBrainsHub",
     subtitle: "AI Demos & Walkthroughs",
-    badgeBg: "bg-[#dc2626]",
+    badgeBg: "bg-white",
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        className="h-4 w-4 text-white"
-        aria-hidden="true"
-      >
-        <path d="M8 5v14l11-7z" />
-      </svg>
+      <img
+        src="/images/brand/youtube-icon.png"
+        alt="YouTube"
+        className="h-7 w-7 rounded object-contain"
+      />
     ),
   },
 ];
@@ -94,7 +126,7 @@ export default function ReviewedAcrossWeb() {
         </div>
 
         {/* Horizontal Platform Cards Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {PLATFORMS.map((item) => (
             <a
               key={item.name}

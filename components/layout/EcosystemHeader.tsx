@@ -365,6 +365,18 @@ export default function EcosystemHeader() {
             />
           </div>
           <GoodFirmsBadge />
+          <a
+            href="https://g.page/r/CXXoZFnUFUGrEBM/review"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-[46px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5"
+          >
+            <img
+              src="/images/brand/google-reviews.png"
+              alt="Google Reviews"
+              className="h-7 w-auto object-contain"
+            />
+          </a>
         </div>
       </Sheet>
     </header>

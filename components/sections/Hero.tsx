@@ -189,15 +189,15 @@ export default function Hero() {
               target="_blank"
               rel="noopener"
               data-techbehemoths-verification=""
-              className="inline-flex h-[52px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
             >
               <img
                 src="/images/brand/techbehemoths-verified.jpg"
                 alt="Verified on TechBehemoths"
-                className="h-8 w-auto object-contain"
+                className="h-9 w-auto object-contain"
               />
             </a>
-            <div className="inline-flex h-[52px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
+            <div className="inline-flex h-[61px] w-[178px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 shadow-2xs">
               <div
                 className="clutch-widget"
                 data-url="https://widget.clutch.co"
@@ -205,11 +205,23 @@ export default function Hero() {
                 data-height="40"
                 data-nofollow="false"
                 data-expandifr="true"
-                data-scale="100"
+                data-scale="105"
                 data-clutchcompany-id="2785948"
               />
             </div>
             <GoodFirmsBadge />
+            <a
+              href="https://g.page/r/CXXoZFnUFUGrEBM/review"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-[61px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-2xs transition-colors hover:border-slate-300"
+            >
+              <img
+                src="/images/brand/google-reviews.png"
+                alt="Google Reviews"
+                className="h-9 w-auto object-contain"
+              />
+            </a>
           </div>
         </div>
 
