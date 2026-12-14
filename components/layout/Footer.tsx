@@ -12,10 +12,10 @@ import {
   Youtube,
   ArrowRight,
   CheckCircle2,
-  Globe2,
   Mail,
 } from "lucide-react";
 import { useLeadModal } from "@/components/providers/LeadModalContext";
+import GoodFirmsBadge from "@/components/shared/GoodFirmsBadge";
 import { Card, Badge, Button, Separator } from "@/components/ui";
 
 type FooterLink = {
@@ -115,17 +115,6 @@ const SOCIALS = [
   },
 ];
 
-const GLOBAL_MARKETS = [
-  { flag: "🇺🇸", code: "USA" },
-  { flag: "🇨🇦", code: "Canada" },
-  { flag: "🇦🇪", code: "UAE" },
-  { flag: "🇸🇦", code: "KSA" },
-  { flag: "🇪🇺", code: "Europe" },
-  { flag: "🇦🇺", code: "Australia" },
-  { flag: "🇿🇦", code: "S. Africa" },
-  { flag: "🇮🇳", code: "India" },
-];
-
 export default function Footer() {
   const { openLeadModal } = useLeadModal();
   const [email, setEmail] = useState("");
@@ -218,20 +207,15 @@ export default function Footer() {
         {/* TIER 2: Single-Line Perfectly Aligned Sitemap (2-Col on Mobile, 6-Col on Desktop) */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-12 lg:grid-cols-6 lg:gap-10">
           <div className="col-span-2 lg:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-2.5">
+            <Link href="/" className="inline-flex flex-col items-start gap-2">
               <img
                 src="/images/brand/tcb-logo.png"
-                alt="TCB Logo"
-                className="h-7 w-auto object-contain"
+                alt="The Code Brains"
+                className="h-12 w-auto object-contain"
               />
-              <div className="flex flex-col">
-                <span className="font-display text-sm font-bold text-slate-900">
-                  THE CODE BRAINS
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
-                  AI Agents &amp; Automation Studio
-                </span>
-              </div>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                AI Agents &amp; Automation Studio
+              </span>
             </Link>
 
             <p className="mt-3.5 max-w-xs text-xs leading-relaxed text-slate-500">
@@ -293,53 +277,58 @@ export default function Footer() {
           ))}
         </div>
 
-        {/* TIER 3: Clean Two-Row Compliance & Global Markets Card (Zero Wrap / Zero Clip) */}
-        <div className="divide-y divide-slate-200/80 rounded-xl border border-slate-200 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+        {/* TIER 3: Clean Single-Line Compliance & Verified Reviews Card */}
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Security &amp; Compliance
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                <ShieldCheck className="h-3.5 w-3.5 text-slate-600" />
-                <span>ABDM Compliant</span>
-              </Badge>
-              <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                <Cloud className="h-3.5 w-3.5 text-slate-600" />
-                <span>AWS 99.95% Uptime</span>
-              </Badge>
-              <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                <Lock className="h-3.5 w-3.5 text-slate-600" />
-                <span>SOC 2 Ready</span>
-              </Badge>
-              <Badge variant="success" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Govt. Registered Entity</span>
-              </Badge>
-              <a
-                href="https://techbehemoths.com/company/the-code-brains"
-                target="_blank"
-                rel="noopener"
-                data-techbehemoths-verification=""
-                className="inline-flex h-[46px] items-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
-              >
-                <img
-                  src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
-                  alt="TechBehemoths Verification"
-                  className="h-7 w-auto object-contain"
-                />
-              </a>
-              <div className="inline-flex h-[46px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
-                <div
-                  className="clutch-widget"
-                  data-url="https://widget.clutch.co"
-                  data-widget-type="1"
-                  data-height="40"
-                  data-nofollow="false"
-                  data-expandifr="true"
-                  data-scale="100"
-                  data-clutchcompany-id="2785948"
-                />
+            <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+              <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
+                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-slate-600" />
+                  <span>ABDM Compliant</span>
+                </Badge>
+                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
+                  <Cloud className="h-3.5 w-3.5 text-slate-600" />
+                  <span>AWS 99.95% Uptime</span>
+                </Badge>
+                <Badge variant="subtle" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
+                  <Lock className="h-3.5 w-3.5 text-slate-600" />
+                  <span>SOC 2 Ready</span>
+                </Badge>
+                <Badge variant="success" className="whitespace-nowrap px-2.5 py-1 text-[11px]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Govt. Registered Entity</span>
+                </Badge>
+              </div>
+              <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
+                <a
+                  href="https://techbehemoths.com/company/the-code-brains"
+                  target="_blank"
+                  rel="noopener"
+                  data-techbehemoths-verification=""
+                  className="inline-flex h-[46px] shrink-0 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+                >
+                  <img
+                    src="/images/brand/techbehemoths-verified.jpg"
+                    alt="Verified on TechBehemoths"
+                    className="h-7 w-auto object-contain"
+                  />
+                </a>
+                <div className="inline-flex h-[46px] w-[166px] shrink-0 items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2 py-0.5 shadow-2xs">
+                  <div
+                    className="clutch-widget"
+                    data-url="https://widget.clutch.co"
+                    data-widget-type="1"
+                    data-height="40"
+                    data-nofollow="false"
+                    data-expandifr="true"
+                    data-scale="95"
+                    data-clutchcompany-id="2785948"
+                  />
+                </div>
+                <GoodFirmsBadge />
               </div>
               <Script
                 src="https://widget.clutch.co/static/js/widget.js"
@@ -349,24 +338,6 @@ export default function Footer() {
                   win.CLUTCHCO?.Init?.();
                 }}
               />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-[11px]">
-            <span className="inline-flex shrink-0 items-center gap-1.5 font-bold uppercase tracking-wider text-slate-500">
-              <Globe2 className="h-3.5 w-3.5 text-primary" />
-              <span>Serving Worldwide</span>
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {GLOBAL_MARKETS.map(({ flag, code }) => (
-                <span
-                  key={code}
-                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700"
-                >
-                  <span>{flag}</span>
-                  <span>{code}</span>
-                </span>
-              ))}
             </div>
           </div>
         </div>

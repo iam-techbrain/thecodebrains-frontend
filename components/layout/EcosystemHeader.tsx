@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Menu } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu } from "lucide-react";
 import { useLeadModal } from "@/components/providers/LeadModalContext";
+import GoodFirmsBadge from "@/components/shared/GoodFirmsBadge";
 import { Button, Separator, Sheet } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,29 @@ export default function EcosystemHeader() {
   const pathname = usePathname();
   const { openLeadModal } = useLeadModal();
   const [isOpen, setIsOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const productsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        productsMenuRef.current &&
+        !productsMenuRef.current.contains(e.target as Node)
+      ) {
+        setProductsOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProductsOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,11 +46,28 @@ export default function EcosystemHeader() {
     return () => clearTimeout(timer);
   }, [isOpen]);
 
+  const ourProducts = [
+    {
+      label: "DevStack",
+      description: "Developer Growth & Engineering Hub",
+      href: "https://devstack.thecodebrains.com",
+    },
+    {
+      label: "SoloFlow",
+      description: "Solo Founder & Freelancer Workflow",
+      href: "https://soloflow.thecodebrains.com",
+    },
+    {
+      label: "BrainDesk",
+      description: "Intelligent Knowledge & Ops Desk",
+      href: "https://braindesk.thecodebrains.com",
+    },
+  ];
+
   const navLinks: {
     label: string;
     href: string;
     sectionId: string;
-    external?: boolean;
   }[] = [
     { label: "Solutions", href: "/#services", sectionId: "services" },
     { label: "Platform", href: "/#automations", sectionId: "automations" },
@@ -35,24 +75,6 @@ export default function EcosystemHeader() {
     { label: "Integrations", href: "/#integrations", sectionId: "integrations" },
     { label: "Approach", href: "/#how-it-works", sectionId: "how-it-works" },
     { label: "Insights", href: "/blog", sectionId: "blog" },
-    {
-      label: "DevStack",
-      href: "https://devstack.thecodebrains.com",
-      sectionId: "devstack",
-      external: true,
-    },
-    {
-      label: "SoloFlow",
-      href: "https://soloflow.thecodebrains.com",
-      sectionId: "soloflow",
-      external: true,
-    },
-    {
-      label: "BrainDesk",
-      href: "https://braindesk.thecodebrains.com",
-      sectionId: "braindesk",
-      external: true,
-    },
     { label: "Contact", href: "/contact", sectionId: "contact" },
   ];
 
@@ -95,44 +117,28 @@ export default function EcosystemHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Clean Brand Wordmark */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+        <Link href="/" className="flex items-center shrink-0">
           <img
             src="/images/brand/tcb-logo.png"
-            alt="TCB Logo"
-            style={{ height: "28px", width: "auto" }}
-            className="h-7 w-auto object-contain"
+            alt="The Code Brains"
+            style={{ height: "44px", width: "auto" }}
+            className="h-10 sm:h-11 w-auto object-contain"
           />
-          <span className="font-display text-sm font-bold tracking-tight text-slate-900">
-            The Code Brains
-          </span>
+          <span className="sr-only">The Code Brains</span>
         </Link>
 
         {/* Clean Center Navigation */}
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => {
-            const active = !link.external && isNavActive(link);
-            if (link.external) {
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg px-2 xl:px-2.5 py-1.5 text-[13px] font-medium text-primary transition-colors hover:bg-blue-50 whitespace-nowrap"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight className="h-3 w-3" />
-                </a>
-              );
-            }
+          {navLinks.slice(0, -1).map((link) => {
+            const active = isNavActive(link);
             return (
               <Link
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-2 xl:px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
+                  "rounded-lg px-2.5 xl:px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
                   active
                     ? "bg-slate-100 text-slate-950 font-semibold"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
@@ -142,6 +148,84 @@ export default function EcosystemHeader() {
               </Link>
             );
           })}
+
+          {/* Our Products Dropdown */}
+          <div
+            ref={productsMenuRef}
+            className="relative"
+            onMouseEnter={() => setProductsOpen(true)}
+            onMouseLeave={() => setProductsOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setProductsOpen((prev) => !prev)}
+              aria-expanded={productsOpen}
+              aria-haspopup="menu"
+              className={cn(
+                "inline-flex items-center gap-1 rounded-lg px-2.5 xl:px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
+                productsOpen
+                  ? "bg-blue-50 text-primary"
+                  : "text-primary hover:bg-blue-50"
+              )}
+            >
+              <span>Our Products</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform duration-150",
+                  productsOpen && "rotate-180"
+                )}
+              />
+            </button>
+
+            {productsOpen && (
+              <div
+                role="menu"
+                className="absolute left-0 top-full z-50 w-72 pt-2"
+              >
+                <div className="rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  {ourProducts.map((product) => (
+                    <a
+                      key={product.label}
+                      href={product.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      onClick={() => setProductsOpen(false)}
+                      className="flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-slate-900">
+                          {product.label}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {product.description}
+                        </div>
+                      </div>
+                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {(() => {
+            const contactLink = navLinks[navLinks.length - 1];
+            const active = isNavActive(contactLink);
+            return (
+              <Link
+                href={contactLink.href}
+                className={cn(
+                  "rounded-lg px-2.5 xl:px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
+                  active
+                    ? "bg-slate-100 text-slate-950 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                )}
+              >
+                {contactLink.label}
+              </Link>
+            );
+          })()}
         </nav>
 
         {/* Single Clean Primary Action */}
@@ -196,22 +280,7 @@ export default function EcosystemHeader() {
       <Sheet open={isOpen} onOpenChange={setIsOpen} title="The Code Brains">
         <nav className="flex flex-col gap-1">
           {navLinks.map((link) => {
-            const active = !link.external && isNavActive(link);
-            if (link.external) {
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-blue-50"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              );
-            }
+            const active = isNavActive(link);
             return (
               <Link
                 key={link.label}
@@ -229,6 +298,31 @@ export default function EcosystemHeader() {
             );
           })}
         </nav>
+        <div className="mt-3 border-t border-slate-200/80 pt-3">
+          <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Our Products
+          </p>
+          <div className="flex flex-col gap-1">
+            {ourProducts.map((product) => (
+              <a
+                key={product.label}
+                href={product.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+                className="inline-flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-blue-50"
+              >
+                <div className="min-w-0">
+                  <div>{product.label}</div>
+                  <div className="text-[11px] font-normal text-slate-500">
+                    {product.description}
+                  </div>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
+              </a>
+            ))}
+          </div>
+        </div>
         <Separator className="my-4" />
         <Button
           type="button"
@@ -253,8 +347,8 @@ export default function EcosystemHeader() {
             className="inline-flex h-[42px] items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5"
           >
             <img
-              src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
-              alt="TechBehemoths Verification"
+              src="/images/brand/techbehemoths-verified.jpg"
+              alt="Verified on TechBehemoths"
               className="h-6 w-auto object-contain"
             />
           </a>
@@ -270,6 +364,7 @@ export default function EcosystemHeader() {
               data-clutchcompany-id="2785948"
             />
           </div>
+          <GoodFirmsBadge />
         </div>
       </Sheet>
     </header>

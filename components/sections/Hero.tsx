@@ -15,6 +15,7 @@ import {
   BellRing,
 } from "lucide-react";
 import { useLeadModal } from "@/components/providers/LeadModalContext";
+import GoodFirmsBadge from "@/components/shared/GoodFirmsBadge";
 import { AmbientBeams, Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -144,13 +145,6 @@ export default function Hero() {
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* Instant-Clarity Minimalist Executive Headline */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-medium text-slate-600">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span>AI Agents &amp; Workflow Automation Studio</span>
-            <span className="text-slate-300">&bull;</span>
-            <span className="font-semibold text-slate-900">7+ Clients &bull; 11+ Automations</span>
-          </div>
-
           <h1 className="font-display text-3xl font-bold tracking-[-0.015em] text-slate-950 leading-[1.18] sm:text-5xl lg:text-[3.25rem]">
             We Build Custom{" "}
             <span className="text-primary">AI Agents</span> &amp; Business
@@ -198,8 +192,8 @@ export default function Hero() {
               className="inline-flex h-[46px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
             >
               <img
-                src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
-                alt="TechBehemoths Verification"
+                src="/images/brand/techbehemoths-verified.jpg"
+                alt="Verified on TechBehemoths"
                 className="h-7 w-auto object-contain"
               />
             </a>
@@ -215,6 +209,7 @@ export default function Hero() {
                 data-clutchcompany-id="2785948"
               />
             </div>
+            <GoodFirmsBadge />
           </div>
         </div>
 

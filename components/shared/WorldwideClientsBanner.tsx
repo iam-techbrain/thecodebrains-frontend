@@ -50,8 +50,8 @@ export default function WorldwideClientsBanner() {
             className="inline-flex h-[34px] items-center rounded-md border border-indigo-200/80 bg-white px-2.5 py-1 shadow-2xs transition-colors hover:border-indigo-300"
           >
             <img
-              src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
-              alt="TechBehemoths Verification"
+              src="/images/brand/techbehemoths-verified.jpg"
+              alt="Verified on TechBehemoths"
               className="h-5 w-auto object-contain"
             />
           </a>
