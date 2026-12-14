@@ -189,15 +189,15 @@ export default function Hero() {
               target="_blank"
               rel="noopener"
               data-techbehemoths-verification=""
-              className="inline-flex h-[46px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
+              className="inline-flex h-[52px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 shadow-2xs transition-colors hover:border-slate-300"
             >
               <img
                 src="/images/brand/techbehemoths-verified.jpg"
                 alt="Verified on TechBehemoths"
-                className="h-7 w-auto object-contain"
+                className="h-8 w-auto object-contain"
               />
             </a>
-            <div className="inline-flex h-[46px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
+            <div className="inline-flex h-[52px] w-[172px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white pl-2.5 py-0.5 shadow-2xs">
               <div
                 className="clutch-widget"
                 data-url="https://widget.clutch.co"

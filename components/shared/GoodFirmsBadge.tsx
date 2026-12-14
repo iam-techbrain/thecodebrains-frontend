@@ -49,10 +49,10 @@ export default function GoodFirmsBadge() {
   }, []);
 
   return (
-    <div className="inline-flex min-h-[61px] min-w-[215px] shrink-0 items-center justify-center rounded-lg bg-white">
+    <div className="inline-flex h-[52px] w-[196px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
       <div
         ref={widgetRef}
-        className="goodfirm-widget"
+        className="goodfirm-widget origin-center scale-[0.85]"
         data-widget-type="goodfirms-widget-t9"
         data-widget-pattern="horizontal-inline"
         data-height="61"
