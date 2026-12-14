@@ -185,14 +185,10 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   }
 }
 
-// Optional protected GET endpoint to inspect recent leads via API
-// Requires LEADS_ADMIN_TOKEN set in Cloudflare Pages Environment Variables
-export async function onRequestGet(context: PagesContext): Promise<Response> {
-  const { request, env } = context;
-
+function isAdminAuthorized(request: Request, env: Env): { ok: boolean; status: number; error?: string } {
   const expectedToken = env.ADMIN_PASSWORD || env.LEADS_ADMIN_TOKEN;
   if (!expectedToken) {
-    return jsonResponse({ error: "Admin password is not configured." }, 403);
+    return { ok: false, status: 403, error: "Admin password is not configured." };
   }
 
   const url = new URL(request.url);
@@ -202,11 +198,24 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
   const expectedEmail = (env.ADMIN_EMAIL || "").trim().toLowerCase();
 
   if (expectedEmail && providedEmail !== expectedEmail) {
-    return jsonResponse({ error: "Invalid email or password." }, 401);
+    return { ok: false, status: 401, error: "Invalid email or password." };
   }
 
   if (!providedToken || providedToken !== expectedToken) {
-    return jsonResponse({ error: "Invalid email or password." }, 401);
+    return { ok: false, status: 401, error: "Invalid email or password." };
+  }
+
+  return { ok: true, status: 200 };
+}
+
+// Optional protected GET endpoint to inspect recent leads via API
+// Requires ADMIN_PASSWORD (or LEADS_ADMIN_TOKEN) set in Cloudflare Environment Variables
+export async function onRequestGet(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  const auth = isAdminAuthorized(request, env);
+  if (!auth.ok) {
+    return jsonResponse({ error: auth.error }, auth.status);
   }
 
   if (!env.DB) {
@@ -227,5 +236,38 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
   } catch (err) {
     console.error("Cloudflare D1 query error:", err);
     return jsonResponse({ error: "Failed to read leads." }, 500);
+  }
+}
+
+// Protected DELETE endpoint to remove a lead by ID from Cloudflare D1
+export async function onRequestDelete(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  const auth = isAdminAuthorized(request, env);
+  if (!auth.ok) {
+    return jsonResponse({ error: auth.error }, auth.status);
+  }
+
+  if (!env.DB) {
+    return jsonResponse({ error: "Cloudflare D1 database binding (DB) not configured." }, 500);
+  }
+
+  try {
+    const url = new URL(request.url);
+    let id = cleanText(url.searchParams.get("id"), 120);
+    if (!id) {
+      const body = (await request.json().catch(() => ({}))) as { id?: string };
+      id = cleanText(body.id, 120);
+    }
+
+    if (!id) {
+      return jsonResponse({ success: false, error: "Lead ID is required." }, 400);
+    }
+
+    await env.DB.prepare("DELETE FROM leads WHERE id = ?").bind(id).run();
+    return jsonResponse({ success: true, deletedId: id });
+  } catch (err) {
+    console.error("Cloudflare D1 delete error:", err);
+    return jsonResponse({ success: false, error: "Failed to delete lead." }, 500);
   }
 }

@@ -23,6 +23,7 @@ import {
   TrendingUp,
   Database,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -75,6 +76,7 @@ export default function AdminDashboardPage() {
   const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchLeads = useCallback(
     async (token: string, email = "") => {
@@ -125,6 +127,36 @@ export default function AdminDashboardPage() {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_EMAIL_KEY);
     router.replace("/admin");
+  };
+
+  const handleDeleteLead = async (lead: LeadRecord) => {
+    if (!window.confirm(`Delete lead from "${lead.name}" (${lead.email})?`)) {
+      return;
+    }
+    setDeletingId(lead.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/leads?id=${encodeURIComponent(lead.id)}`, {
+        method: "DELETE",
+        headers: {
+          "x-admin-token": activeToken,
+          "x-admin-email": activeEmail,
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setError(data.error || "Failed to delete lead.");
+        return;
+      }
+      setLeads((prev) => prev.filter((item) => item.id !== lead.id));
+      if (selectedLead?.id === lead.id) {
+        setSelectedLead(null);
+      }
+    } catch {
+      setError("Network error while deleting lead.");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const uniqueCountries = useMemo(() => {
@@ -700,6 +732,7 @@ export default function AdminDashboardPage() {
                             <th className="px-4 py-3.5">Topics / Plan</th>
                             <th className="px-4 py-3.5">Country</th>
                             <th className="px-4 py-3.5">Date</th>
+                            <th className="px-4 py-3.5 text-right">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -729,6 +762,23 @@ export default function AdminDashboardPage() {
                               </td>
                               <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-500">
                                 {formatDate(lead.created_at)}
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  disabled={deletingId === lead.id}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteLead(lead);
+                                  }}
+                                  className="h-8 w-8 rounded-lg border-slate-200 text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                  aria-label={`Delete ${lead.name}`}
+                                  title="Delete lead"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
                               </td>
                             </tr>
                           ))}
@@ -826,6 +876,20 @@ export default function AdminDashboardPage() {
               <pre className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-4 font-sans text-xs leading-relaxed text-slate-800">
                 {selectedLead.message || "No message provided."}
               </pre>
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deletingId === selectedLead.id}
+                onClick={() => handleDeleteLead(selectedLead)}
+                className="gap-1.5 rounded-lg border-red-200 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{deletingId === selectedLead.id ? "Deleting..." : "Delete Lead"}</span>
+              </Button>
             </div>
           </Card>
         </div>
