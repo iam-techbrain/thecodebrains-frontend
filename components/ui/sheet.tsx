@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,12 @@ export function Sheet({
   className?: string;
   side?: "left" | "right";
 }) {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   React.useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -31,7 +38,9 @@ export function Sheet({
 
   const isLeft = side === "left";
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
@@ -58,7 +67,7 @@ export function Sheet({
               className
             )}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-border">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <span className="text-sm font-bold text-foreground">
                 {title ?? "Navigation"}
               </span>
@@ -66,7 +75,7 @@ export function Sheet({
                 type="button"
                 aria-label="Close menu"
                 onClick={() => onOpenChange(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -77,6 +86,7 @@ export function Sheet({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

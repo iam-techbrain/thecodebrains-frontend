@@ -338,43 +338,49 @@ export default function EcosystemHeader() {
           <span>Get Started</span>
           <ArrowRight className="h-4 w-4" />
         </Button>
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-4">
+        <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200/80 pt-4">
           <a
             href="https://techbehemoths.com/company/the-code-brains"
             target="_blank"
             rel="noopener"
             data-techbehemoths-verification=""
-            className="inline-flex h-[42px] items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5"
+            className="flex h-[56px] w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 transition-colors hover:border-slate-300"
           >
             <img
               src="/images/brand/techbehemoths-verified.jpg"
               alt="Verified on TechBehemoths"
-              className="h-6 w-auto object-contain"
+              className="h-9 w-auto object-contain"
             />
           </a>
-          <div className="inline-flex h-[42px] items-center overflow-hidden rounded-lg border border-slate-200 bg-white px-2">
-            <div
-              className="clutch-widget"
-              data-url="https://widget.clutch.co"
-              data-widget-type="1"
-              data-height="40"
-              data-nofollow="false"
-              data-expandifr="true"
-              data-scale="90"
-              data-clutchcompany-id="2785948"
-            />
+          <div className="flex h-[56px] w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white px-3">
+            <div className="w-[164px] overflow-hidden">
+              <div
+                className="clutch-widget"
+                data-url="https://widget.clutch.co"
+                data-widget-type="1"
+                data-height="40"
+                data-nofollow="false"
+                data-expandifr="true"
+                data-scale="95"
+                data-clutchcompany-id="2785948"
+              />
+            </div>
           </div>
-          <GoodFirmsBadge />
+          <div className="flex h-[56px] w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <div className="origin-center scale-[0.9]">
+              <GoodFirmsBadge />
+            </div>
+          </div>
           <a
             href="https://g.page/r/CXXoZFnUFUGrEBM/review"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-[46px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5"
+            className="flex h-[56px] w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 transition-colors hover:border-slate-300"
           >
             <img
               src="/images/brand/google-reviews.png"
               alt="Google Reviews"
-              className="h-7 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
           </a>
         </div>
