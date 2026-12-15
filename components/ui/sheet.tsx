@@ -11,12 +11,14 @@ export function Sheet({
   title,
   children,
   className,
+  side = "right",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
   children: React.ReactNode;
   className?: string;
+  side?: "left" | "right";
 }) {
   React.useEffect(() => {
     if (!open) return;
@@ -27,10 +29,17 @@ export function Sheet({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
+  const isLeft = side === "left";
+
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[100] flex justify-end">
+        <div
+          className={cn(
+            "fixed inset-0 z-[100] flex",
+            isLeft ? "justify-start" : "justify-end"
+          )}
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -39,12 +48,13 @@ export function Sheet({
             className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
           />
           <motion.div
-            initial={{ x: "100%" }}
+            initial={{ x: isLeft ? "-100%" : "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: isLeft ? "-100%" : "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 280 }}
             className={cn(
-              "relative z-10 flex h-full w-full max-w-xs flex-col border-l border-border bg-background p-6 shadow-2xl",
+              "relative z-10 flex h-full w-full max-w-xs flex-col bg-background p-6 shadow-2xl",
+              isLeft ? "border-r border-border" : "border-l border-border",
               className
             )}
           >

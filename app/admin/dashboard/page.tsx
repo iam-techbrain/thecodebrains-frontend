@@ -495,9 +495,11 @@ export default function AdminDashboardPage() {
 
       {/* Mobile Sidebar via shadcn Sheet */}
       <Sheet
+        side="left"
         open={mobileMenuOpen}
         onOpenChange={setMobileMenuOpen}
         title="The Code Brains Admin"
+        className="p-4"
       >
         <SidebarNav isMobile />
       </Sheet>
@@ -512,7 +514,7 @@ export default function AdminDashboardPage() {
               variant="outline"
               size="icon"
               onClick={() => setMobileMenuOpen(true)}
-              className="h-9 w-9 rounded-lg border-slate-200 lg:hidden"
+              className="h-9 w-9 shrink-0 rounded-lg border-slate-200 bg-white text-slate-800 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
