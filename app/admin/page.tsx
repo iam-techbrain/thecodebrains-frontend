@@ -162,10 +162,10 @@ export default function AdminLoginPage() {
             </div>
 
             <h1 className="mt-8 font-display text-2xl font-bold leading-snug tracking-tight text-white">
-              Client Leads &amp; Email Command Center
+              Client Leads &amp; Team Workspace
             </h1>
             <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
-              Passwordless access protected by Cloudflare D1 database verification and single-use Brevo OTP codes.
+              Restricted internal portal for authorized The Code Brains team members.
             </p>
 
             <div className="mt-7 space-y-3.5">
@@ -174,9 +174,9 @@ export default function AdminLoginPage() {
                   <Database className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <div className="text-xs font-semibold text-white">D1 Email Whitelist</div>
+                  <div className="text-xs font-semibold text-white">Authorized Access Only</div>
                   <div className="text-[11px] text-slate-400">
-                    Only emails stored in your D1 database can request an OTP.
+                    Sign-in is restricted to approved team accounts.
                   </div>
                 </div>
               </div>
@@ -186,9 +186,9 @@ export default function AdminLoginPage() {
                   <ShieldCheck className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <div className="text-xs font-semibold text-white">Single-Use 6-Digit OTP</div>
+                  <div className="text-xs font-semibold text-white">One-Time Verification</div>
                   <div className="text-[11px] text-slate-400">
-                    Auto-expires in 10 minutes and deletes immediately after login.
+                    Passwordless sign-in protected by a temporary email code.
                   </div>
                 </div>
               </div>
@@ -198,9 +198,9 @@ export default function AdminLoginPage() {
                   <Send className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <div className="text-xs font-semibold text-white">Direct Client Replies</div>
+                  <div className="text-xs font-semibold text-white">Client Communications</div>
                   <div className="text-[11px] text-slate-400">
-                    Reply to leads via Brevo and track follow-ups in real time.
+                    Manage incoming inquiries, follow-ups, and replies.
                   </div>
                 </div>
               </div>
@@ -208,7 +208,7 @@ export default function AdminLoginPage() {
           </div>
 
           <div className="relative z-10 mt-8 border-t border-white/10 pt-4 text-[11px] text-slate-400">
-            Secured by Cloudflare Workers &amp; D1 Edge
+            The Code Brains &bull; Internal Portal
           </div>
         </div>
 
@@ -242,8 +242,8 @@ export default function AdminLoginPage() {
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                 {step === "email"
-                  ? "Enter your registered admin email to receive a one-time verification code."
-                  : `We sent a 6-digit login code from The Code Brains to ${emailInput}.`}
+                  ? "Enter your authorized email address to receive a verification code."
+                  : `We sent a 6-digit verification code to ${emailInput}.`}
               </p>
             </div>
 
@@ -379,7 +379,7 @@ export default function AdminLoginPage() {
           </div>
 
           <div className="mt-8 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">
-            The Code Brains &bull; Passwordless Brevo OTP Authentication
+            The Code Brains &bull; Protected Admin Access
           </div>
         </div>
       </motion.div>
