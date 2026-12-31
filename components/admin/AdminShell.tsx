@@ -8,16 +8,23 @@ import {
   Users,
   BarChart3,
   ShieldCheck,
-  ExternalLink,
   LogOut,
-  Menu,
-  Database,
-  CheckCircle2,
+  PanelLeft,
+  Search,
+  Bell,
   ChevronRight,
+  ChevronDown,
+  ChevronsUpDown,
   RefreshCw,
+  Globe,
+  FolderKanban,
+  Mail,
+  X,
+  ArrowRight,
+  Database,
 } from "lucide-react";
-import { Badge, Button, Separator, Sheet } from "@/components/ui";
-import { SESSION_EMAIL_KEY, SESSION_KEY } from "@/lib/adminTypes";
+import { Sheet } from "@/components/ui";
+import { LeadRecord, SESSION_EMAIL_KEY, SESSION_KEY } from "@/lib/adminTypes";
 
 interface AdminShellProps {
   title: string;
@@ -26,16 +33,34 @@ interface AdminShellProps {
   children: (ctx: { token: string; email: string }) => React.ReactNode;
 }
 
-const NAV_ITEMS = [
+const PRIMARY_NAV = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/leads", label: "All Leads", icon: Users },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/access", label: "Admin Access", icon: ShieldCheck },
 ];
 
+const LEADS_SUBNAV = [
+  { href: "/admin/leads", label: "All Leads" },
+  { href: "/admin/analytics", label: "Lead Reports" },
+];
+
+const WEBSITE_NAV = [
+  { href: "/", label: "Live Website", icon: Globe },
+  { href: "/projects", label: "Projects", icon: FolderKanban },
+  { href: "/contact", label: "Contact Form", icon: Mail },
+];
+
+const COMMAND_ITEMS = [
+  { label: "Overview Dashboard", href: "/admin/dashboard", category: "Pages" },
+  { label: "All Client Leads", href: "/admin/leads", category: "Pages" },
+  { label: "Lead Analytics", href: "/admin/analytics", category: "Pages" },
+  { label: "Admin Access & Team", href: "/admin/access", category: "Pages" },
+  { label: "Live Website", href: "/", category: "Website" },
+  { label: "Projects Page", href: "/projects", category: "Website" },
+];
+
 export default function AdminShell({
   title,
-  subtitle,
   headerActions,
   children,
 }: AdminShellProps) {
@@ -44,6 +69,11 @@ export default function AdminShell({
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [leadsMenuOpen, setLeadsMenuOpen] = useState(true);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [newLeadsCount, setNewLeadsCount] = useState<number>(0);
 
   useEffect(() => {
     try {
@@ -55,10 +85,35 @@ export default function AdminShell({
       }
       setToken(savedToken);
       setEmail(savedEmail);
+
+      // Read cached leads for notification badge count
+      const cached = localStorage.getItem("tcb_admin_leads_cache_v1");
+      if (cached) {
+        const parsed = JSON.parse(cached) as LeadRecord[];
+        if (Array.isArray(parsed)) {
+          setNewLeadsCount(
+            parsed.filter((l) => (l.status || "New Lead") === "New Lead").length
+          );
+        }
+      }
     } catch {
       router.replace("/admin");
     }
-  }, [router]);
+  }, [router, pathname]);
+
+  // Cmd+K / Ctrl+K shortcut for quick command search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleLogout = () => {
     sessionStorage.removeItem(SESSION_KEY);
@@ -74,135 +129,194 @@ export default function AdminShell({
 
   if (!token) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-          <RefreshCw className="h-3.5 w-3.5 animate-spin text-primary" />
+      <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
+          <RefreshCw className="h-3.5 w-3.5 animate-spin text-zinc-900" />
           <span>Verifying admin session...</span>
         </div>
       </main>
     );
   }
 
+  const filteredCommands = COMMAND_ITEMS.filter((item) =>
+    item.label.toLowerCase().includes(cmdQuery.toLowerCase())
+  );
+
   const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
-    <div className="flex h-full flex-col justify-between bg-white text-slate-700">
-      <div>
+    <div className="flex h-full flex-col justify-between bg-[#fafafa] text-zinc-700">
+      <div className="flex-1 overflow-y-auto">
+        {/* Top Workspace Switcher Header */}
         {!isMobile && (
-          <div className="flex h-14 items-center border-b border-slate-200 px-4">
-            <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-              <img
-                src="/icon.png"
-                alt="The Code Brains"
-                className="h-7 w-7 rounded-full object-contain"
-              />
-              <div className="leading-tight">
-                <div className="font-display text-xs font-bold text-slate-950">
-                  The Code Brains
+          <div className="flex h-14 items-center border-b border-zinc-200/80 px-3">
+            <Link
+              href="/admin/dashboard"
+              className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 transition-colors hover:bg-zinc-200/60"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-xs">
+                  <img
+                    src="/icon.png"
+                    alt="The Code Brains"
+                    className="h-5 w-5 object-contain"
+                  />
                 </div>
-                <div className="text-[10px] font-medium text-slate-500">
-                  Admin Console
+                <div className="min-w-0 leading-tight">
+                  <div className="truncate text-[13px] font-semibold text-zinc-900">
+                    The Code Brains
+                  </div>
+                  <div className="truncate text-[11px] text-zinc-500">
+                    Admin Console
+                  </div>
                 </div>
               </div>
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
             </Link>
           </div>
         )}
 
-        <div className="px-3 py-4">
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Admin Console
-          </p>
-          <nav className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                    active
-                      ? "bg-blue-50 text-primary"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+        <div className="px-3 py-4 space-y-5">
+          {/* Group 1: Admin Console */}
+          <div>
+            <p className="px-2.5 pb-1.5 text-[11px] font-medium text-zinc-500">
+              Admin Console
+            </p>
+            <nav className="space-y-0.5">
+              {PRIMARY_NAV.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                      active
+                        ? "bg-zinc-200/75 text-zinc-950 font-semibold"
+                        : "text-zinc-700 hover:bg-zinc-200/50 hover:text-zinc-950"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0 text-zinc-700" />
+                      <span>{item.label}</span>
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+                  </Link>
+                );
+              })}
+
+              {/* Collapsible Client Leads Group */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setLeadsMenuOpen((prev) => !prev)}
+                  className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                    pathname === "/admin/leads"
+                      ? "text-zinc-950 font-semibold"
+                      : "text-zinc-700 hover:bg-zinc-200/50 hover:text-zinc-950"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
+                    <Users className="h-4 w-4 shrink-0 text-zinc-700" />
+                    <span>Client Leads</span>
                   </span>
-                  <ChevronRight
-                    className={`h-3.5 w-3.5 ${
-                      active ? "text-primary" : "text-slate-300"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
+                  {leadsMenuOpen ? (
+                    <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+                  )}
+                </button>
 
-          <Separator className="my-4" />
+                {leadsMenuOpen && (
+                  <div className="ml-4 mt-1 space-y-0.5 border-l border-zinc-200 pl-3">
+                    {LEADS_SUBNAV.map((sub) => {
+                      const subActive = pathname === sub.href;
+                      return (
+                        <Link
+                          key={sub.label}
+                          href={sub.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`block rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+                            subActive
+                              ? "bg-zinc-200/75 font-medium text-zinc-950"
+                              : "text-zinc-600 hover:bg-zinc-200/40 hover:text-zinc-950"
+                          }`}
+                        >
+                          {sub.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </nav>
+          </div>
 
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Workspace Links
-          </p>
-          <div className="space-y-1">
-            <Link
-              href="/"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
-            >
-              <span>Live Website</span>
-              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-            </Link>
-            <Link
-              href="/projects"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
-            >
-              <span>Projects Page</span>
-              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-            </Link>
-            <Link
-              href="/contact"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
-            >
-              <span>Contact Form</span>
-              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-            </Link>
+          {/* Group 2: Website */}
+          <div>
+            <p className="px-2.5 pb-1.5 text-[11px] font-medium text-zinc-500">
+              Website
+            </p>
+            <nav className="space-y-0.5">
+              {WEBSITE_NAV.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium text-zinc-700 transition-colors hover:bg-zinc-200/50 hover:text-zinc-950"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0 text-zinc-700" />
+                      <span>{item.label}</span>
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
         </div>
       </div>
 
       {/* Bottom Profile & Sign Out */}
-      <div className="border-t border-slate-200 p-3">
-        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
-            AA
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-bold text-slate-900">Afzal Alam</div>
-            <div className="truncate text-[10px] text-slate-500">
-              {email || "Authorized Admin"}
+      <div className="border-t border-zinc-200/80 p-3">
+        <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-200/50">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-semibold text-white">
+              AA
+            </div>
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-[13px] font-semibold text-zinc-900">
+                Afzal Alam
+              </div>
+              <div className="truncate text-[11px] text-zinc-500">
+                {email || "Authorized Admin"}
+              </div>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sign Out"
+            aria-label="Sign Out"
+            className="shrink-0 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleLogout}
-          className="mt-2 w-full justify-center gap-1.5 rounded-lg border-slate-200 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>Sign Out</span>
-        </Button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900">
-      {/* Fixed Non-Scrolling White Sidebar */}
-      <aside className="hidden h-full w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
-        <SidebarContent />
-      </aside>
+    <div className="flex h-screen w-full overflow-hidden bg-white text-zinc-900">
+      {/* Fixed Non-Scrolling Left Sidebar */}
+      {!sidebarCollapsed && (
+        <aside className="hidden h-full w-64 shrink-0 border-r border-zinc-200/90 bg-[#fafafa] lg:block">
+          <SidebarContent />
+        </aside>
+      )}
 
       {/* Mobile Sidebar Drawer */}
       <Sheet
@@ -210,50 +324,84 @@ export default function AdminShell({
         open={mobileOpen}
         onOpenChange={setMobileOpen}
         title="The Code Brains Admin"
-        className="p-4"
+        className="p-0"
       >
         <SidebarContent isMobile />
       </Sheet>
 
-      {/* Scrollable Main Area */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        {/* Top Admin Header */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6">
-          <div className="flex items-center gap-3">
-            <Button
+      {/* Scrollable Right Area */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-zinc-50/40">
+        {/* Top Shadcn-Style Admin Header */}
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-2.5">
+            {/* Desktop Sidebar Toggle */}
+            <button
               type="button"
-              variant="outline"
-              size="icon"
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              className="hidden h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 lg:inline-flex"
+              aria-label="Toggle sidebar"
+              title="Toggle sidebar"
+            >
+              <PanelLeft className="h-4 w-4" />
+            </button>
+
+            {/* Mobile Drawer Toggle */}
+            <button
+              type="button"
               onClick={() => setMobileOpen(true)}
-              className="h-8 w-8 shrink-0 rounded-lg border-slate-200 bg-white text-slate-800 lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 lg:hidden"
               aria-label="Open menu"
             >
-              <Menu className="h-4 w-4" />
-            </Button>
-            <div>
-              <h1 className="font-display text-sm font-bold text-slate-950 sm:text-base">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="hidden text-[11px] text-slate-500 sm:block">{subtitle}</p>
-              )}
-            </div>
+              <PanelLeft className="h-4 w-4" />
+            </button>
+
+            <div className="h-4 w-[1px] bg-zinc-200" />
+
+            <h1 className="text-sm font-semibold text-zinc-900 sm:text-[15px]">
+              {title}
+            </h1>
           </div>
 
+          {/* Right Header Controls */}
           <div className="flex items-center gap-2">
             {headerActions}
-            <Badge
-              variant="success"
-              className="hidden gap-1.5 px-2.5 py-1 text-[11px] md:inline-flex"
+
+            {/* Cmd+K Search Pill */}
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex h-8 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-500 shadow-2xs transition-colors hover:bg-zinc-50 hover:text-zinc-900"
             >
-              <Database className="h-3 w-3" />
+              <Search className="h-3.5 w-3.5 text-zinc-500" />
+              <span className="hidden sm:inline">Search...</span>
+              <kbd className="hidden rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 sm:inline">
+                ⌘ K
+              </kbd>
+            </button>
+
+            {/* Notification Bell */}
+            <Link
+              href="/admin/leads"
+              title={
+                newLeadsCount > 0
+                  ? `${newLeadsCount} new client leads`
+                  : "Client leads"
+              }
+              className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50"
+            >
+              <Bell className="h-4 w-4" />
+              {newLeadsCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  {newLeadsCount > 9 ? "9+" : newLeadsCount}
+                </span>
+              )}
+            </Link>
+
+            {/* D1 Live Pill */}
+            <div className="hidden items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 md:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <Database className="h-3 w-3 text-zinc-500" />
               <span>D1 Live</span>
-            </Badge>
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 sm:flex">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
-                AA
-              </span>
-              <span className="text-xs font-semibold text-slate-800">Afzal Alam</span>
             </div>
           </div>
         </header>
@@ -263,33 +411,97 @@ export default function AdminShell({
           <div className="mx-auto max-w-7xl">{children({ token, email })}</div>
         </main>
 
-        {/* Admin Footer */}
-        <footer className="shrink-0 border-t border-slate-200 bg-white px-4 py-3.5 text-xs text-slate-500 sm:px-6">
+        {/* Clean Shadcn-Style Footer */}
+        <footer className="shrink-0 border-t border-zinc-200/90 bg-white px-4 py-3.5 text-xs text-zinc-500 sm:px-6">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <span>
                 The Code Brains Admin Console &bull; Managed by{" "}
-                <strong className="text-slate-800">Afzal Alam</strong>
+                <strong className="font-semibold text-zinc-800">
+                  Afzal Alam
+                </strong>
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <Link href="/admin/dashboard" className="hover:text-slate-900">
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/admin/dashboard" className="hover:text-zinc-900">
                 Overview
               </Link>
-              <Link href="/admin/leads" className="hover:text-slate-900">
+              <Link href="/admin/leads" className="hover:text-zinc-900">
                 All Leads
               </Link>
-              <Link href="/admin/analytics" className="hover:text-slate-900">
+              <Link href="/admin/analytics" className="hover:text-zinc-900">
                 Analytics
               </Link>
-              <Link href="/admin/access" className="hover:text-slate-900">
+              <Link href="/admin/access" className="hover:text-zinc-900">
                 Admin Access
               </Link>
+              <span className="text-zinc-300">|</span>
+              <span className="text-zinc-400">
+                &copy; {new Date().getFullYear()} The Code Brains
+              </span>
             </div>
           </div>
         </footer>
       </div>
+
+      {/* Quick Command Search Dialog (Cmd+K) */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-24 backdrop-blur-xs"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="w-full max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 border-b border-zinc-200 px-3.5 py-2.5">
+              <Search className="h-4 w-4 text-zinc-400" />
+              <input
+                type="text"
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to page..."
+                className="w-full bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400"
+              />
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2">
+              {filteredCommands.length === 0 ? (
+                <p className="py-6 text-center text-xs text-zinc-400">
+                  No matching pages found.
+                </p>
+              ) : (
+                filteredCommands.map((item) => (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => {
+                      setCmdOpen(false);
+                      setCmdQuery("");
+                      router.push(item.href);
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                  >
+                    <span>{item.label}</span>
+                    <span className="flex items-center gap-1 text-[11px] text-zinc-400">
+                      {item.category}
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
