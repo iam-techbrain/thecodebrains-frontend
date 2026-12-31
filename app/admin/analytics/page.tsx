@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import {
   Badge,
@@ -12,36 +12,11 @@ import {
   CardContent,
 } from "@/components/ui";
 import AdminShell from "@/components/admin/AdminShell";
-import { STATUS_OPTIONS, type LeadRecord, type LeadStatus } from "@/lib/adminTypes";
+import { STATUS_OPTIONS, type LeadStatus } from "@/lib/adminTypes";
+import { useCachedLeads } from "@/lib/useAdminCache";
 
 function AnalyticsContent({ token, email }: { token: string; email: string }) {
-  const [leads, setLeads] = useState<LeadRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadLeads = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/leads", {
-        headers: { "x-admin-token": token, "x-admin-email": email },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        setError(data.error || "Failed to load analytics.");
-        return;
-      }
-      setLeads(Array.isArray(data.leads) ? data.leads : []);
-    } catch {
-      setError("Network error while loading analytics.");
-    } finally {
-      setLoading(false);
-    }
-  }, [token, email]);
-
-  useEffect(() => {
-    loadLeads();
-  }, [loadLeads]);
+  const { leads, isFetching, error, refresh } = useCachedLeads(token, email);
 
   const dailyChartData = useMemo(() => {
     const days: { key: string; label: string; count: number }[] = [];
@@ -94,22 +69,19 @@ function AnalyticsContent({ token, email }: { token: string; email: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-bold text-slate-950">Analytics</h2>
-          <p className="text-xs text-slate-500">
-            Lead velocity, follow-up funnel, requested services, and regional reach
-          </p>
-        </div>
+        <p className="text-xs text-slate-500">
+          Lead velocity, follow-up funnel, requested services, and regional reach
+        </p>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={loadLeads}
-          disabled={loading}
+          onClick={refresh}
+          disabled={isFetching}
           className="gap-1.5 rounded-lg bg-white text-xs"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Refresh</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+          <span>{isFetching ? "Syncing..." : "Refresh"}</span>
         </Button>
       </div>
 

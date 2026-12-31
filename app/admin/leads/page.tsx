@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import {
   RefreshCw,
   Download,
@@ -20,11 +20,13 @@ import {
   type LeadRecord,
   type LeadStatus,
 } from "@/lib/adminTypes";
+import { useCachedLeads } from "@/lib/useAdminCache";
 
 function LeadsContent({ token, email }: { token: string; email: string }) {
-  const [leads, setLeads] = useState<LeadRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { leads, setLeads, isFetching, error, setError, refresh } = useCachedLeads(
+    token,
+    email
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [countryFilter, setCountryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -32,30 +34,6 @@ function LeadsContent({ token, email }: { token: string; email: string }) {
   const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const loadLeads = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/leads", {
-        headers: { "x-admin-token": token, "x-admin-email": email },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        setError(data.error || "Failed to load leads.");
-        return;
-      }
-      setLeads(Array.isArray(data.leads) ? data.leads : []);
-    } catch {
-      setError("Network error while loading leads.");
-    } finally {
-      setLoading(false);
-    }
-  }, [token, email]);
-
-  useEffect(() => {
-    loadLeads();
-  }, [loadLeads]);
 
   const uniqueCountries = useMemo(() => {
     const set = new Set<string>();
@@ -140,13 +118,13 @@ function LeadsContent({ token, email }: { token: string; email: string }) {
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-bold text-slate-950">
-            All Leads ({filteredLeads.length})
-          </h2>
-          <p className="text-xs text-slate-500">
-            Switch between Table List and Kanban Board, filter leads, or reply via email
-          </p>
+        <div className="flex items-center gap-2">
+          <Badge variant="subtle" className="text-xs font-semibold">
+            {filteredLeads.length} Leads
+          </Badge>
+          {isFetching && (
+            <span className="text-[11px] text-slate-400">Syncing in background...</span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -181,11 +159,11 @@ function LeadsContent({ token, email }: { token: string; email: string }) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={loadLeads}
-            disabled={loading}
+            onClick={refresh}
+            disabled={isFetching}
             className="gap-1.5 rounded-lg bg-white text-xs"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </Button>
           <Button
@@ -257,7 +235,7 @@ function LeadsContent({ token, email }: { token: string; email: string }) {
         <Card className="overflow-hidden rounded-2xl border-slate-200 bg-white">
           {filteredLeads.length === 0 ? (
             <div className="px-6 py-16 text-center text-sm text-slate-500">
-              {loading ? "Loading leads..." : "No leads found."}
+              {isFetching ? "Syncing leads..." : "No leads found."}
             </div>
           ) : (
             <div className="overflow-x-auto">

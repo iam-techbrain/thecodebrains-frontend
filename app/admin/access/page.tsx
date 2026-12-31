@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { UserPlus, Trash2, ShieldCheck } from "lucide-react";
 import {
   Badge,
@@ -13,40 +13,14 @@ import {
 } from "@/components/ui";
 import AdminShell from "@/components/admin/AdminShell";
 import { formatAdminDate } from "@/lib/adminTypes";
+import { useCachedAdminUsers } from "@/lib/useAdminCache";
 
 function AdminAccessContent({ token, email }: { token: string; email: string }) {
-  const [adminUsers, setAdminUsers] = useState<
-    { id: string; email: string; name: string; created_at: string }[]
-  >([]);
-  const [loading, setLoading] = useState(true);
+  const { users: adminUsers, setUsers, isFetching, error, setError, refresh } =
+    useCachedAdminUsers(token, email);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/admin/users", {
-        headers: { "x-admin-token": token, "x-admin-email": email },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success && Array.isArray(data.users)) {
-        setAdminUsers(data.users);
-      } else {
-        setError(data.error || "Failed to load admin users.");
-      }
-    } catch {
-      setError("Network error while loading admin users.");
-    } finally {
-      setLoading(false);
-    }
-  }, [token, email]);
-
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +47,7 @@ function AdminAccessContent({ token, email }: { token: string; email: string }) 
       }
       setNewEmail("");
       setNewName("");
-      loadUsers();
+      refresh();
     } catch {
       setError("Network error while adding admin email.");
     } finally {
@@ -97,7 +71,7 @@ function AdminAccessContent({ token, email }: { token: string; email: string }) 
         setError(data.error || "Failed to remove admin email.");
         return;
       }
-      setAdminUsers((prev) => prev.filter((u) => u.email !== targetEmail));
+      setUsers((prev) => prev.filter((u) => u.email !== targetEmail));
     } catch {
       setError("Network error while removing admin email.");
     }
@@ -105,13 +79,6 @@ function AdminAccessContent({ token, email }: { token: string; email: string }) 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-xl font-bold text-slate-950">Admin Access</h2>
-        <p className="text-xs text-slate-500">
-          Manage authorized emails that can sign in via OTP and receive new lead alerts
-        </p>
-      </div>
-
       {error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
           {error}
@@ -179,10 +146,10 @@ function AdminAccessContent({ token, email }: { token: string; email: string }) 
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <p className="py-6 text-xs text-slate-400">Loading authorized emails...</p>
-            ) : adminUsers.length === 0 ? (
-              <p className="py-6 text-xs text-slate-400">No admin emails found.</p>
+            {adminUsers.length === 0 ? (
+              <p className="py-6 text-xs text-slate-400">
+                {isFetching ? "Syncing authorized emails..." : "No admin emails found."}
+              </p>
             ) : (
               <div className="space-y-2.5">
                 {adminUsers.map((u) => (

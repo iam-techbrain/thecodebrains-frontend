@@ -63,6 +63,12 @@ export default function AdminShell({
   const handleLogout = () => {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_EMAIL_KEY);
+    try {
+      localStorage.removeItem("tcb_admin_leads_cache_v1");
+      localStorage.removeItem("tcb_admin_users_cache_v1");
+    } catch {
+      /* ignore */
+    }
     router.replace("/admin");
   };
 
