@@ -9,7 +9,10 @@
     "not_found_handling": "404-page"
   },
   "vars": {
-    "ADMIN_EMAIL": "afzalalam.afzuu@gmail.com"
+    "ADMIN_EMAIL": "afzalalam.afzuu@gmail.com",
+    "BREVO_NOREPLY_EMAIL": "noreply@thecodebrains.com",
+    "BREVO_SUPPORT_EMAIL": "info@thecodebrains.com",
+    "BREVO_SENDER_NAME": "The Code Brains"
   },
   "d1_databases": [
     {
