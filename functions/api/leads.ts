@@ -2,7 +2,12 @@
 // Stores incoming website leads directly in Cloudflare D1 (binding: DB)
 // and optionally forwards instant alerts to LEADS_WEBHOOK_URL or Brevo email.
 
-import { getAllowedAdminEmails, isAdminAuthorized, type AdminAuthEnv } from "../../lib/adminAuth";
+import {
+  ensureAdminUsersTable,
+  getAllowedAdminEmails,
+  isAdminAuthorized,
+  type AdminAuthEnv,
+} from "../../lib/adminAuth";
 import { buildNewLeadEmailHtml, sendBrevoEmail, type BrevoEnv } from "../../lib/brevo";
 
 interface D1PreparedStatement {
@@ -179,22 +184,47 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       context.waitUntil(webhookPromise);
     }
 
-    // 3. Optional instant email alert to admin via Brevo
+    // 3. Instant email alert to ALL active admins in D1 via Brevo (from noreply@thecodebrains.com)
     if (env.BREVO_API_KEY?.trim()) {
-      const adminTargets = getAllowedAdminEmails(env);
-      const notifyEmail = adminTargets[0] || env.BREVO_SENDER_EMAIL?.trim();
-      if (notifyEmail) {
-        const emailPromise = sendBrevoEmail({
+      const notifyAdmins = async () => {
+        let recipients: { email: string; name?: string }[] = [];
+        if (env.DB) {
+          try {
+            await ensureAdminUsersTable(env.DB, env);
+            const { results } = await env.DB.prepare(
+              "SELECT email, name FROM admin_users WHERE is_active = 1"
+            ).all<{ email: string; name: string }>();
+            recipients = results.map((r) => ({ email: r.email, name: r.name }));
+          } catch {
+            /* fallback to env.ADMIN_EMAIL below */
+          }
+        }
+        if (recipients.length === 0) {
+          recipients = getAllowedAdminEmails(env).map((e) => ({
+            email: e,
+            name: "The Code Brains Admin",
+          }));
+        }
+        if (recipients.length === 0) return;
+
+        const noreplySender =
+          env.BREVO_NOREPLY_EMAIL?.trim() ||
+          env.BREVO_SENDER_EMAIL?.trim() ||
+          "noreply@thecodebrains.com";
+
+        await sendBrevoEmail({
           env,
-          toEmail: notifyEmail,
-          toName: "The Code Brains Admin",
+          fromEmail: noreplySender,
+          toList: recipients,
           subject: `New Lead: ${leadRecord.name} (${leadRecord.company})`,
           htmlContent: buildNewLeadEmailHtml(leadRecord),
           replyToEmail: leadRecord.email,
-        }).catch((err) => console.error("Brevo lead notification error:", err));
+        });
+      };
 
-        context.waitUntil(emailPromise);
-      }
+      context.waitUntil(
+        notifyAdmins().catch((err) => console.error("Brevo lead notification error:", err))
+      );
     }
 
     return jsonResponse({

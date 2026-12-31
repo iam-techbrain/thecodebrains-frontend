@@ -98,13 +98,19 @@ export async function onRequestAdminEmail(context: {
         );
       }
 
+      const supportSender =
+        env.BREVO_SUPPORT_EMAIL?.trim() ||
+        env.BREVO_SENDER_EMAIL?.trim() ||
+        "info@thecodebrains.com";
+
       const sendResult = await sendBrevoEmail({
         env,
+        fromEmail: supportSender,
         toEmail,
         toName,
         subject,
         htmlContent: buildClientReplyHtml(message, toName),
-        replyToEmail: env.BREVO_SENDER_EMAIL || auth.email || undefined,
+        replyToEmail: supportSender,
       });
 
       if (!sendResult.ok) {

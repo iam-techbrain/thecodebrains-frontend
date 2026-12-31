@@ -26,6 +26,8 @@ interface WorkerEnv {
   BREVO_API_KEY?: string;
   BREVO_SENDER_EMAIL?: string;
   BREVO_SENDER_NAME?: string;
+  BREVO_NOREPLY_EMAIL?: string;
+  BREVO_SUPPORT_EMAIL?: string;
   SESSION_SECRET?: string;
 }
 

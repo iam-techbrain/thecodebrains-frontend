@@ -4,13 +4,18 @@ export interface BrevoEnv {
   BREVO_API_KEY?: string;
   BREVO_SENDER_EMAIL?: string;
   BREVO_SENDER_NAME?: string;
+  BREVO_NOREPLY_EMAIL?: string;
+  BREVO_SUPPORT_EMAIL?: string;
   ADMIN_EMAIL?: string;
 }
 
 interface SendBrevoEmailParams {
   env: BrevoEnv;
-  toEmail: string;
+  toEmail?: string;
   toName?: string;
+  toList?: { email: string; name?: string }[];
+  fromEmail?: string;
+  fromName?: string;
   subject: string;
   htmlContent: string;
   replyToEmail?: string;
@@ -20,6 +25,9 @@ export async function sendBrevoEmail({
   env,
   toEmail,
   toName,
+  toList,
+  fromEmail,
+  fromName,
   subject,
   htmlContent,
   replyToEmail,
@@ -30,14 +38,27 @@ export async function sendBrevoEmail({
   }
 
   const senderEmail =
+    fromEmail?.trim() ||
     env.BREVO_SENDER_EMAIL?.trim() ||
+    env.BREVO_NOREPLY_EMAIL?.trim() ||
     env.ADMIN_EMAIL?.split(",")[0]?.trim() ||
-    "contact@thecodebrains.com";
-  const senderName = env.BREVO_SENDER_NAME?.trim() || "The Code Brains";
+    "noreply@thecodebrains.com";
+  const senderName = fromName?.trim() || env.BREVO_SENDER_NAME?.trim() || "The Code Brains";
+
+  const recipients =
+    toList && toList.length > 0
+      ? toList.map((r) => ({ email: r.email, name: r.name || r.email }))
+      : toEmail
+        ? [{ email: toEmail, name: toName || toEmail }]
+        : [];
+
+  if (recipients.length === 0) {
+    return { ok: false, error: "No recipient email specified." };
+  }
 
   const payload: Record<string, unknown> = {
     sender: { name: senderName, email: senderEmail },
-    to: [{ email: toEmail, name: toName || toEmail }],
+    to: recipients,
     subject,
     htmlContent,
   };

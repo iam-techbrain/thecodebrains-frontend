@@ -117,10 +117,16 @@ export async function onRequestAdminAuth(context: {
         .bind(id, email, otpHash, expiresAt, new Date().toISOString())
         .run();
 
+      const noreplySender =
+        env.BREVO_NOREPLY_EMAIL?.trim() ||
+        env.BREVO_SENDER_EMAIL?.trim() ||
+        "noreply@thecodebrains.com";
+
       const emailResult = await sendBrevoEmail({
         env,
+        fromEmail: noreplySender,
         toEmail: email,
-        toName: "The Code Brains Admin",
+        toName: adminUser.name || "The Code Brains Admin",
         subject: `${otp} is your The Code Brains Admin Login OTP`,
         htmlContent: buildOtpEmailHtml(otp, email),
       });
