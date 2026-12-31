@@ -6,7 +6,7 @@ import DemoFloatWidget from "@/components/shared/DemoFloatWidget";
 import { ShieldCheck, CheckCircle2, ArrowRight, Scale } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Service & Engagement | The Code Brains (TCB)",
+  title: "Terms of Service & Engagement",
   description:
     "Standard terms of service, engagement agreements, intellectual property transfer, and service level assurances for The Code Brains (TCB) AI engineering clients.",
 };

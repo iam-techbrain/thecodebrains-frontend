@@ -6,7 +6,7 @@ import DemoFloatWidget from "@/components/shared/DemoFloatWidget";
 import { ShieldCheck, Lock, Server, CheckCircle2, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy Policy & Enterprise Data Security | The Code Brains (TCB)",
+  title: "Privacy Policy & Enterprise Data Security",
   description:
     "Learn how The Code Brains (TCB) safeguards your enterprise data, proprietary AI models, and infrastructure with zero third-party data retention and dedicated VPC deployments.",
 };

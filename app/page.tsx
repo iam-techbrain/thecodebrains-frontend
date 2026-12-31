@@ -14,7 +14,7 @@ import JsonLd from "@/components/shared/JsonLd";
 import { getHomePageJsonLd } from "@/lib/jsonLd";
 
 export const metadata = {
-  title: "TCB — Custom AI Agents & Business Workflow Automation Studio",
+  title: "Code Brains — Custom AI Agents & Business Workflow Automation Studio",
   description:
     "We design and deploy custom AI agents, voice reception systems, WhatsApp & CRM automations, and private RAG knowledge vaults built directly on your cloud with 100% source code ownership.",
 };

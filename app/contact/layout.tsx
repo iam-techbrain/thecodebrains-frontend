@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact & Free AI Architecture Consultation",
+  title: "Contact & Consultation",
   description:
     "Book a free technical consultation with The Code Brains to scope custom AI agents, Voice AI callers, WhatsApp Business automation, or n8n/Make workflows on your own cloud.",
   alternates: {

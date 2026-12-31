@@ -29,8 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://thecodebrains.com"),
   title: {
-    default: "TCB — Custom AI Agents & Intelligent Workflow Automation Studio",
-    template: "%s | TCB AI Studio",
+    default: "Code Brains — Custom AI Agents & Intelligent Workflow Automation Studio",
+    template: "Code Brains — %s",
   },
   description:
     "Your Business. Your Challenges. Our AI Agents. We design and deploy custom autonomous AI agents, 24/7 RAG chatbots, voice callers, and enterprise workflow automations built around the way your business actually works.",
