@@ -153,7 +153,7 @@ export default function AdminLoginPage() {
               />
               <div>
                 <div className="font-display text-sm font-bold tracking-tight text-white">
-                  The Code Brains
+                  Code Brains
                 </div>
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-400">
                   Admin Console
