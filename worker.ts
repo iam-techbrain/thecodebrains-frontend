@@ -8,6 +8,9 @@ import {
   onRequestPatch,
   onRequestPost,
 } from "./functions/api/leads";
+import { onRequestAdminAuth } from "./functions/api/admin/auth";
+import { onRequestAdminEmail } from "./functions/api/admin/email";
+import { onRequestAdminUsers } from "./functions/api/admin/users";
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -20,6 +23,10 @@ interface WorkerEnv {
   LEADS_ADMIN_TOKEN?: string;
   ADMIN_PASSWORD?: string;
   ADMIN_EMAIL?: string;
+  BREVO_API_KEY?: string;
+  BREVO_SENDER_EMAIL?: string;
+  BREVO_SENDER_NAME?: string;
+  SESSION_SECRET?: string;
 }
 
 interface WorkerExecutionContext {
@@ -33,6 +40,18 @@ const worker = {
     ctx: WorkerExecutionContext
   ): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/api/admin/auth" || url.pathname === "/api/admin/auth/") {
+      return onRequestAdminAuth({ request, env });
+    }
+
+    if (url.pathname === "/api/admin/email" || url.pathname === "/api/admin/email/") {
+      return onRequestAdminEmail({ request, env });
+    }
+
+    if (url.pathname === "/api/admin/users" || url.pathname === "/api/admin/users/") {
+      return onRequestAdminUsers({ request, env });
+    }
 
     if (url.pathname === "/api/leads" || url.pathname === "/api/leads/") {
       const pagesContext = {

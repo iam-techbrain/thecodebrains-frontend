@@ -24,6 +24,9 @@ import {
   Database,
   CheckCircle2,
   Trash2,
+  Send,
+  ShieldCheck,
+  UserPlus,
 } from "lucide-react";
 import {
   Button,
@@ -89,7 +92,7 @@ const STATUS_OPTIONS: { value: LeadStatus; label: string; style: string }[] = [
   },
 ];
 
-type AdminTab = "overview" | "leads" | "analytics";
+type AdminTab = "overview" | "leads" | "analytics" | "access";
 
 const SESSION_KEY = "tcb_leads_admin_token";
 const SESSION_EMAIL_KEY = "tcb_leads_admin_email";
@@ -110,6 +113,186 @@ export default function AdminDashboardPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [emailLogs, setEmailLogs] = useState<
+    { id: string; subject: string; message: string; sent_by: string; created_at: string }[]
+  >([]);
+  const [loadingEmails, setLoadingEmails] = useState(false);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(
+    null
+  );
+  const [adminUsers, setAdminUsers] = useState<
+    { id: string; email: string; name: string; created_at: string }[]
+  >([]);
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminName, setNewAdminName] = useState("");
+  const [savingAdminUser, setSavingAdminUser] = useState(false);
+
+  const fetchAdminUsers = useCallback(async (token: string, email: string) => {
+    try {
+      const res = await fetch("/api/admin/users", {
+        headers: { "x-admin-token": token, "x-admin-email": email },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && Array.isArray(data.users)) {
+        setAdminUsers(data.users);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authorized && activeToken && activeTab === "access") {
+      fetchAdminUsers(activeToken, activeEmail);
+    }
+  }, [authorized, activeToken, activeEmail, activeTab, fetchAdminUsers]);
+
+  const handleAddAdminUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminEmail.trim()) return;
+    setSavingAdminUser(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": activeToken,
+          "x-admin-email": activeEmail,
+        },
+        body: JSON.stringify({
+          email: newAdminEmail.trim().toLowerCase(),
+          name: newAdminName.trim() || "Admin",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setError(data.error || "Failed to add admin email.");
+        return;
+      }
+      setNewAdminEmail("");
+      setNewAdminName("");
+      fetchAdminUsers(activeToken, activeEmail);
+    } catch {
+      setError("Network error while adding admin email.");
+    } finally {
+      setSavingAdminUser(false);
+    }
+  };
+
+  const handleRemoveAdminUser = async (email: string) => {
+    if (!window.confirm(`Remove "${email}" from admin access?`)) return;
+    setError("");
+    try {
+      const res = await fetch(
+        `/api/admin/users?email=${encodeURIComponent(email)}`,
+        {
+          method: "DELETE",
+          headers: {
+            "x-admin-token": activeToken,
+            "x-admin-email": activeEmail,
+          },
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setError(data.error || "Failed to remove admin email.");
+        return;
+      }
+      setAdminUsers((prev) => prev.filter((u) => u.email !== email));
+    } catch {
+      setError("Network error while removing admin email.");
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedLead || !activeToken) {
+      setEmailLogs([]);
+      setEmailFeedback(null);
+      return;
+    }
+    setEmailSubject(`Re: Your Inquiry with The Code Brains`);
+    setEmailBody("");
+    setEmailFeedback(null);
+    setLoadingEmails(true);
+
+    fetch(`/api/admin/email?leadId=${encodeURIComponent(selectedLead.id)}`, {
+      headers: {
+        "x-admin-token": activeToken,
+        "x-admin-email": activeEmail,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.emails)) {
+          setEmailLogs(data.emails);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingEmails(false));
+  }, [selectedLead, activeToken, activeEmail]);
+
+  const handleSendReplyEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedLead) return;
+    if (!emailSubject.trim() || !emailBody.trim()) {
+      setEmailFeedback({ type: "err", text: "Please enter both subject and message." });
+      return;
+    }
+
+    setSendingEmail(true);
+    setEmailFeedback(null);
+    try {
+      const res = await fetch("/api/admin/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": activeToken,
+          "x-admin-email": activeEmail,
+        },
+        body: JSON.stringify({
+          leadId: selectedLead.id,
+          toEmail: selectedLead.email,
+          toName: selectedLead.name,
+          subject: emailSubject.trim(),
+          message: emailBody.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setEmailFeedback({
+          type: "err",
+          text: data.error || "Failed to send email via Brevo.",
+        });
+        return;
+      }
+
+      if (data.email) {
+        setEmailLogs((prev) => [data.email, ...prev]);
+      }
+      setEmailBody("");
+      setEmailFeedback({
+        type: "ok",
+        text: `Email sent to ${selectedLead.email} via Brevo!`,
+      });
+
+      if (!selectedLead.status || selectedLead.status === "new") {
+        setLeads((prev) =>
+          prev.map((item) =>
+            item.id === selectedLead.id ? { ...item, status: "contacted" } : item
+          )
+        );
+        setSelectedLead((prev) => (prev ? { ...prev, status: "contacted" } : null));
+      }
+    } catch {
+      setEmailFeedback({ type: "err", text: "Network error while sending email." });
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const fetchLeads = useCallback(
     async (token: string, email = "") => {
@@ -381,6 +564,7 @@ export default function AdminDashboardPage() {
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "leads", label: "All Leads", icon: Users },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
+    { id: "access", label: "Admin Access", icon: ShieldCheck },
   ];
 
   const SidebarNav = ({ isMobile = false }: { isMobile?: boolean }) => (
@@ -583,6 +767,10 @@ export default function AdminDashboardPage() {
                     <BarChart3 className="h-3.5 w-3.5" />
                     <span>Analytics</span>
                   </TabsTrigger>
+                  <TabsTrigger value="access" className="gap-1.5 text-xs">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>Admin Access</span>
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -750,6 +938,106 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
                     )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Admin Access Management Tab */}
+            {activeTab === "access" && (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <Card className="rounded-2xl border-slate-200 bg-white lg:col-span-5">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <UserPlus className="h-4 w-4 text-primary" />
+                      <span>Authorize New Admin Email</span>
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Only emails saved in D1 (`admin_users`) can request an OTP and sign in.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleAddAdminUser} className="space-y-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                          Name
+                        </label>
+                        <input
+                          type="text"
+                          value={newAdminName}
+                          onChange={(e) => setNewAdminName(e.target.value)}
+                          placeholder="Afzal Alam"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-primary focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={newAdminEmail}
+                          onChange={(e) => setNewAdminEmail(e.target.value)}
+                          placeholder="admin@thecodebrains.com"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-primary focus:bg-white focus:outline-none"
+                          required
+                        />
+                      </div>
+                      <Button
+                        type="submit"
+                        disabled={savingAdminUser}
+                        className="w-full gap-1.5 rounded-lg text-xs"
+                      >
+                        <UserPlus className="h-3.5 w-3.5" />
+                        <span>{savingAdminUser ? "Adding..." : "Add Authorized Email"}</span>
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+
+                <Card className="rounded-2xl border-slate-200 bg-white lg:col-span-7">
+                  <CardHeader>
+                    <CardTitle className="text-base">Authorized Admin Emails (D1)</CardTitle>
+                    <CardDescription className="text-xs">
+                      Active emails permitted to log in via Brevo OTP
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2.5">
+                      {adminUsers.length === 0 ? (
+                        <p className="text-xs text-slate-400">Loading authorized emails...</p>
+                      ) : (
+                        adminUsers.map((u) => (
+                          <div
+                            key={u.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-slate-900">{u.name}</div>
+                              <div className="truncate text-xs text-slate-600">{u.email}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {u.email === activeEmail ? (
+                                <Badge variant="success" className="text-[10px]">
+                                  You
+                                </Badge>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => handleRemoveAdminUser(u.email)}
+                                  className="h-8 w-8 rounded-lg border-slate-200 text-red-600 hover:bg-red-50"
+                                  aria-label={`Remove ${u.email}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -989,6 +1277,83 @@ export default function AdminDashboardPage() {
               <pre className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-4 font-sans text-xs leading-relaxed text-slate-800">
                 {selectedLead.message || "No message provided."}
               </pre>
+            </div>
+
+            {/* Direct Reply via Brevo */}
+            <div className="mt-5 rounded-xl border border-blue-200/80 bg-blue-50/30 p-4">
+              <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                <Mail className="h-3.5 w-3.5" />
+                <span>Reply to {selectedLead.name} via Brevo</span>
+              </h3>
+              <form onSubmit={handleSendReplyEmail} className="space-y-3">
+                <input
+                  type="text"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Email subject..."
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  required
+                />
+                <textarea
+                  rows={4}
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder={`Write your reply to ${selectedLead.email}...`}
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  required
+                />
+                {emailFeedback && (
+                  <p
+                    className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                      emailFeedback.type === "ok"
+                        ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border border-red-200 bg-red-50 text-red-700"
+                    }`}
+                  >
+                    {emailFeedback.text}
+                  </p>
+                )}
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={sendingEmail}
+                    className="gap-1.5 rounded-lg text-xs"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>{sendingEmail ? "Sending..." : "Send Email"}</span>
+                  </Button>
+                </div>
+              </form>
+            </div>
+
+            {/* Sent Email History */}
+            <div className="mt-4">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                Sent Email History
+              </h3>
+              {loadingEmails ? (
+                <p className="text-xs text-slate-400">Loading email history...</p>
+              ) : emailLogs.length === 0 ? (
+                <p className="text-xs text-slate-400">No replies sent to this client yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {emailLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">{log.subject}</span>
+                        <span className="text-[10px] text-slate-400">
+                          {formatDate(log.created_at)}
+                        </span>
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap text-slate-600">{log.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">

@@ -1,6 +1,9 @@
 // Cloudflare Pages Function: /api/leads
 // Stores incoming website leads directly in Cloudflare D1 (binding: DB)
-// and optionally forwards instant alerts to LEADS_WEBHOOK_URL (n8n, Make, Slack, Google Sheets).
+// and optionally forwards instant alerts to LEADS_WEBHOOK_URL or Brevo email.
+
+import { getAllowedAdminEmails, isAdminAuthorized, type AdminAuthEnv } from "../../lib/adminAuth";
+import { buildNewLeadEmailHtml, sendBrevoEmail, type BrevoEnv } from "../../lib/brevo";
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -13,12 +16,9 @@ interface D1Database {
   exec(query: string): Promise<unknown>;
 }
 
-interface Env {
+interface Env extends AdminAuthEnv, BrevoEnv {
   DB?: D1Database;
   LEADS_WEBHOOK_URL?: string;
-  LEADS_ADMIN_TOKEN?: string;
-  ADMIN_PASSWORD?: string;
-  ADMIN_EMAIL?: string;
 }
 
 interface PagesContext {
@@ -179,6 +179,24 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       context.waitUntil(webhookPromise);
     }
 
+    // 3. Optional instant email alert to admin via Brevo
+    if (env.BREVO_API_KEY?.trim()) {
+      const adminTargets = getAllowedAdminEmails(env);
+      const notifyEmail = adminTargets[0] || env.BREVO_SENDER_EMAIL?.trim();
+      if (notifyEmail) {
+        const emailPromise = sendBrevoEmail({
+          env,
+          toEmail: notifyEmail,
+          toName: "The Code Brains Admin",
+          subject: `New Lead: ${leadRecord.name} (${leadRecord.company})`,
+          htmlContent: buildNewLeadEmailHtml(leadRecord),
+          replyToEmail: leadRecord.email,
+        }).catch((err) => console.error("Brevo lead notification error:", err));
+
+        context.waitUntil(emailPromise);
+      }
+    }
+
     return jsonResponse({
       success: true,
       leadId,
@@ -198,35 +216,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   }
 }
 
-function isAdminAuthorized(request: Request, env: Env): { ok: boolean; status: number; error?: string } {
-  const expectedToken = env.ADMIN_PASSWORD || env.LEADS_ADMIN_TOKEN;
-  if (!expectedToken) {
-    return { ok: false, status: 403, error: "Admin password is not configured." };
-  }
-
-  const url = new URL(request.url);
-  const providedToken =
-    request.headers.get("x-admin-token") || url.searchParams.get("token") || "";
-  const providedEmail = (request.headers.get("x-admin-email") || "").trim().toLowerCase();
-  const expectedEmail = (env.ADMIN_EMAIL || "").trim().toLowerCase();
-
-  if (expectedEmail && providedEmail !== expectedEmail) {
-    return { ok: false, status: 401, error: "Invalid email or password." };
-  }
-
-  if (!providedToken || providedToken !== expectedToken) {
-    return { ok: false, status: 401, error: "Invalid email or password." };
-  }
-
-  return { ok: true, status: 200 };
-}
-
-// Optional protected GET endpoint to inspect recent leads via API
-// Requires ADMIN_PASSWORD (or LEADS_ADMIN_TOKEN) set in Cloudflare Environment Variables
+// Protected GET endpoint to inspect recent leads via API
 export async function onRequestGet(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
-  const auth = isAdminAuthorized(request, env);
+  const auth = await isAdminAuthorized(request, env);
   if (!auth.ok) {
     return jsonResponse({ error: auth.error }, auth.status);
   }
@@ -256,7 +250,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 export async function onRequestDelete(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
-  const auth = isAdminAuthorized(request, env);
+  const auth = await isAdminAuthorized(request, env);
   if (!auth.ok) {
     return jsonResponse({ error: auth.error }, auth.status);
   }
@@ -289,7 +283,7 @@ export async function onRequestDelete(context: PagesContext): Promise<Response> 
 export async function onRequestPatch(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
-  const auth = isAdminAuthorized(request, env);
+  const auth = await isAdminAuthorized(request, env);
   if (!auth.ok) {
     return jsonResponse({ error: auth.error }, auth.status);
   }
