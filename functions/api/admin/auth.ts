@@ -127,8 +127,8 @@ export async function onRequestAdminAuth(context: {
         fromEmail: noreplySender,
         toEmail: email,
         toName: adminUser.name || "The Code Brains Admin",
-        subject: `${otp} is your The Code Brains Admin Login OTP`,
-        htmlContent: buildOtpEmailHtml(otp, email),
+        subject: "One Time Password — The Code Brains",
+        htmlContent: buildOtpEmailHtml(otp, email, adminUser.name),
       });
 
       if (!emailResult.ok) {

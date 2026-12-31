@@ -99,36 +99,65 @@ export async function sendBrevoEmail({
   }
 }
 
-export function buildOtpEmailHtml(otp: string, recipientEmail: string): string {
+export function buildOtpEmailHtml(
+  otp: string,
+  recipientEmail: string,
+  recipientName?: string
+): string {
+  const displayName = recipientName?.trim() || recipientEmail.split("@")[0] || "Admin";
   return `
-    <div style="margin:0;padding:32px 16px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
-      <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
-        <div style="background:linear-gradient(135deg,#1d4ed8,#2563eb);padding:24px 28px;text-align:left;">
-          <div style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.01em;">
-            The Code Brains
-          </div>
-          <div style="font-size:12px;color:#dbeafe;margin-top:2px;">
-            Admin Console Security Verification
-          </div>
+    <div style="margin:0;padding:32px 16px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+      <div style="max-width:640px;margin:0 auto;">
+        <!-- Top Brand Header + Links -->
+        <table style="width:100%;border-collapse:collapse;border-bottom:2px solid #0f172a;padding-bottom:14px;">
+          <tr>
+            <td style="padding:0 0 14px;vertical-align:middle;">
+              <a href="https://thecodebrains.com" style="text-decoration:none;display:inline-block;">
+                <img
+                  src="https://thecodebrains.com/images/brand/tcb-logo.png"
+                  alt="The Code Brains"
+                  height="34"
+                  style="height:34px;width:auto;display:block;border:0;"
+                />
+              </a>
+            </td>
+            <td style="padding:0 0 14px;text-align:right;vertical-align:middle;font-size:13px;font-weight:600;">
+              <a href="https://thecodebrains.com/#services" style="color:#1d4ed8;text-decoration:none;margin-left:16px;">Services</a>
+              <a href="https://thecodebrains.com/projects" style="color:#1d4ed8;text-decoration:none;margin-left:16px;">Projects</a>
+              <a href="https://thecodebrains.com/blog" style="color:#1d4ed8;text-decoration:none;margin-left:16px;">Blog</a>
+              <a href="https://thecodebrains.com/contact" style="color:#1d4ed8;text-decoration:none;margin-left:16px;">Contact</a>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Clean Email Body -->
+        <div style="padding:28px 0 26px;font-size:14px;line-height:1.75;color:#1f2937;">
+          <p style="margin:0 0 16px;">Dear ${escapeHtml(displayName)},</p>
+          <p style="margin:0 0 16px;">
+            Your One Time Password for completing your The Code Brains Admin Console verification is:
+            <strong style="font-size:16px;color:#0f172a;letter-spacing:1px;">${escapeHtml(otp)}</strong>
+          </p>
+          <p style="margin:0 0 16px;">
+            Please use this Password within 10 minutes to complete your login. Do not share this password with anyone.
+          </p>
+          <p style="margin:0 0 16px;">Thank you,</p>
+          <p style="margin:0;font-weight:600;color:#0f172a;">The Code Brains team</p>
         </div>
-        <div style="padding:28px;">
-          <p style="margin:0 0 12px;font-size:15px;font-weight:600;color:#0f172a;">
-            Your One-Time Login Code
-          </p>
-          <p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#475569;">
-            Use the verification code below to sign in to <strong>The Code Brains Admin Console</strong> for <strong>${escapeHtml(recipientEmail)}</strong>.
-          </p>
-          <div style="margin:0 0 20px;padding:18px;background:#eff6ff;border:1px dashed #93c5fd;border-radius:12px;text-align:center;">
-            <span style="font-family:'Courier New',monospace;font-size:32px;font-weight:800;letter-spacing:8px;color:#1d4ed8;">
-              ${escapeHtml(otp)}
-            </span>
+
+        <!-- Corporate Gray Disclaimer Footer -->
+        <div style="background-color:#f3f4f6;padding:24px 28px;text-align:center;">
+          <div style="margin-bottom:16px;">
+            <a href="https://www.linkedin.com/company/the-code-brains" style="display:inline-block;text-decoration:none;">
+              <span style="display:inline-block;width:28px;height:28px;line-height:28px;background-color:#0a66c2;color:#ffffff;font-weight:800;font-size:15px;border-radius:4px;font-family:Arial,sans-serif;">
+                in
+              </span>
+            </a>
           </div>
-          <p style="margin:0;font-size:12px;line-height:1.5;color:#64748b;">
-            This OTP expires in <strong>10 minutes</strong>. If you did not request this login, you can safely ignore this email.
+          <p style="margin:0;font-size:12px;line-height:1.65;color:#4b5563;">
+            This email and any files transmitted with it are confidential and intended solely for the authorized recipient (${escapeHtml(recipientEmail)}).
+            If you have received this email in error, please disregard and delete it immediately. Unauthorized access, copying, or distribution of this verification code is strictly prohibited.
+            The Code Brains (TCB) &bull; MSME Registered Enterprise (Govt. of India) &bull; Udyam Reg. No: UDYAM-BR-26-0248921 &bull; https://thecodebrains.com
           </p>
-        </div>
-        <div style="padding:14px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;">
-          &copy; ${new Date().getFullYear()} The Code Brains (TCB) &bull; https://thecodebrains.com
         </div>
       </div>
     </div>
