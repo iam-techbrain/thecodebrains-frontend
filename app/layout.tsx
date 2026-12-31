@@ -6,6 +6,7 @@ import "./globals.css";
 import { LeadModalProvider } from "@/components/providers/LeadModalContext";
 import { GlobalCountryProvider } from "@/components/providers/GlobalCountryContext";
 import JsonLd from "@/components/shared/JsonLd";
+import SentryMonitor from "@/components/shared/SentryMonitor";
 import { getOrganizationJsonLd, getWebSiteJsonLd } from "@/lib/jsonLd";
 
 const inter = Inter({
@@ -191,6 +192,7 @@ export default function RootLayout({
         </Script>
         <GlobalCountryProvider>
           <LeadModalProvider>
+            <SentryMonitor />
             {children}
           </LeadModalProvider>
         </GlobalCountryProvider>
