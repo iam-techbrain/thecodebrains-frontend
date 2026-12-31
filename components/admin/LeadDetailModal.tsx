@@ -23,6 +23,7 @@ interface LeadDetailModalProps {
   lead: LeadRecord | null;
   token: string;
   email: string;
+  canSendEmail?: boolean;
   onClose: () => void;
   onStatusUpdated: (leadId: string, status: LeadStatus) => void;
   onLeadDeleted: (leadId: string) => void;
@@ -32,6 +33,7 @@ export default function LeadDetailModal({
   lead,
   token,
   email,
+  canSendEmail = true,
   onClose,
   onStatusUpdated,
   onLeadDeleted,
@@ -239,46 +241,52 @@ export default function LeadDetailModal({
             <Mail className="h-3.5 w-3.5" />
             <span>Reply to {lead.name}</span>
           </h3>
-          <form onSubmit={handleSendReply} className="space-y-3">
-            <input
-              type="text"
-              value={emailSubject}
-              onChange={(e) => setEmailSubject(e.target.value)}
-              placeholder="Email subject..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              required
-            />
-            <textarea
-              rows={4}
-              value={emailBody}
-              onChange={(e) => setEmailBody(e.target.value)}
-              placeholder={`Write your reply to ${lead.email}...`}
-              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              required
-            />
-            {feedback && (
-              <p
-                className={`rounded-lg px-3 py-2 text-xs font-medium ${
-                  feedback.type === "ok"
-                    ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border border-red-200 bg-red-50 text-red-700"
-                }`}
-              >
-                {feedback.text}
-              </p>
-            )}
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                disabled={sendingEmail}
-                className="gap-1.5 rounded-lg text-xs"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>{sendingEmail ? "Sending..." : "Send Email"}</span>
-              </Button>
-            </div>
-          </form>
+          {!canSendEmail ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-800">
+              Only Super Admins can send emails to clients. Contact your Super Admin to request access.
+            </p>
+          ) : (
+            <form onSubmit={handleSendReply} className="space-y-3">
+              <input
+                type="text"
+                value={emailSubject}
+                onChange={(e) => setEmailSubject(e.target.value)}
+                placeholder="Email subject..."
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                required
+              />
+              <textarea
+                rows={4}
+                value={emailBody}
+                onChange={(e) => setEmailBody(e.target.value)}
+                placeholder={`Write your reply to ${lead.email}...`}
+                className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                required
+              />
+              {feedback && (
+                <p
+                  className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                    feedback.type === "ok"
+                      ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border border-red-200 bg-red-50 text-red-700"
+                  }`}
+                >
+                  {feedback.text}
+                </p>
+              )}
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={sendingEmail}
+                  className="gap-1.5 rounded-lg text-xs"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>{sendingEmail ? "Sending..." : "Send Email"}</span>
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
 
         {/* Sent Email History */}

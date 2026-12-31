@@ -18,11 +18,14 @@ export interface AdminAuthEnv {
   BREVO_API_KEY?: string;
 }
 
+export type AdminRole = "super_admin" | "admin";
+
 const CREATE_ADMIN_USERS_SQL = `
   CREATE TABLE IF NOT EXISTS admin_users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL DEFAULT 'Admin',
+    role TEXT NOT NULL DEFAULT 'admin',
     is_active INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL
   );
@@ -41,6 +44,15 @@ export async function ensureAdminUsersTable(
 ): Promise<void> {
   await db.prepare(CREATE_ADMIN_USERS_SQL).run();
 
+  // Safely add role column for existing databases created before role support
+  try {
+    await db
+      .prepare("ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'")
+      .run();
+  } catch {
+    /* column already exists */
+  }
+
   // Bootstrap initial admin emails from ADMIN_EMAIL only when table is empty
   const { results } = await db
     .prepare("SELECT COUNT(*) as cnt FROM admin_users")
@@ -49,12 +61,46 @@ export async function ensureAdminUsersTable(
 
   if (count === 0) {
     const seedEmails = getAllowedAdminEmails(env);
-    for (const email of seedEmails) {
+    for (let i = 0; i < seedEmails.length; i++) {
+      const email = seedEmails[i];
+      const role: AdminRole = i === 0 ? "super_admin" : "admin";
       await db
         .prepare(
-          "INSERT OR IGNORE INTO admin_users (id, email, name, is_active, created_at) VALUES (?, ?, ?, 1, ?)"
+          "INSERT OR IGNORE INTO admin_users (id, email, name, role, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)"
         )
-        .bind(`adm_${crypto.randomUUID()}`, email, "Admin", new Date().toISOString())
+        .bind(
+          `adm_${crypto.randomUUID()}`,
+          email,
+          i === 0 ? "Afzal Alam" : "Admin",
+          role,
+          new Date().toISOString()
+        )
+        .run();
+    }
+    return;
+  }
+
+  // Ensure at least one super_admin exists if migrating from older schema
+  const { results: superRows } = await db
+    .prepare("SELECT COUNT(*) as cnt FROM admin_users WHERE role = 'super_admin' AND is_active = 1")
+    .all<{ cnt: number }>();
+  if (Number(superRows[0]?.cnt ?? 0) === 0) {
+    const seedEmails = getAllowedAdminEmails(env);
+    if (seedEmails.length > 0) {
+      await db
+        .prepare("UPDATE admin_users SET role = 'super_admin' WHERE email = ?")
+        .bind(seedEmails[0])
+        .run();
+    }
+    // Fallback: promote earliest active admin if still none
+    const { results: recheck } = await db
+      .prepare("SELECT COUNT(*) as cnt FROM admin_users WHERE role = 'super_admin' AND is_active = 1")
+      .all<{ cnt: number }>();
+    if (Number(recheck[0]?.cnt ?? 0) === 0) {
+      await db
+        .prepare(
+          "UPDATE admin_users SET role = 'super_admin' WHERE id = (SELECT id FROM admin_users WHERE is_active = 1 ORDER BY created_at ASC LIMIT 1)"
+        )
         .run();
     }
   }
@@ -64,17 +110,26 @@ export async function findActiveAdminUser(
   email: string,
   db: D1Database,
   env: AdminAuthEnv
-): Promise<{ id: string; email: string; name: string } | null> {
+): Promise<{ id: string; email: string; name: string; role: AdminRole } | null> {
   const normalized = email.trim().toLowerCase();
   if (!normalized) return null;
 
   await ensureAdminUsersTable(db, env);
   const { results } = await db
-    .prepare("SELECT id, email, name FROM admin_users WHERE email = ? AND is_active = 1 LIMIT 1")
+    .prepare(
+      "SELECT id, email, name, role FROM admin_users WHERE email = ? AND is_active = 1 LIMIT 1"
+    )
     .bind(normalized)
-    .all<{ id: string; email: string; name: string }>();
+    .all<{ id: string; email: string; name: string; role?: string }>();
 
-  return results[0] ?? null;
+  const row = results[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name || "Admin",
+    role: row.role === "super_admin" ? "super_admin" : "admin",
+  };
 }
 
 export function getSessionSecret(env: AdminAuthEnv): string {
@@ -129,7 +184,12 @@ export async function verifySessionToken(
   token: string,
   expectedEmail: string,
   env: AdminAuthEnv
-): Promise<{ valid: boolean; email?: string }> {
+): Promise<{
+  valid: boolean;
+  email?: string;
+  name?: string;
+  role?: AdminRole;
+}> {
   if (!token.startsWith("tcb_sess_") || !env.DB) return { valid: false };
   const secret = getSessionSecret(env);
   if (!secret) return { valid: false };
@@ -157,7 +217,12 @@ export async function verifySessionToken(
     const activeUser = await findActiveAdminUser(parsed.email, env.DB, env);
     if (!activeUser) return { valid: false };
 
-    return { valid: true, email: activeUser.email };
+    return {
+      valid: true,
+      email: activeUser.email,
+      name: activeUser.name,
+      role: activeUser.role,
+    };
   } catch {
     return { valid: false };
   }
@@ -166,7 +231,14 @@ export async function verifySessionToken(
 export async function isAdminAuthorized(
   request: Request,
   env: AdminAuthEnv
-): Promise<{ ok: boolean; status: number; error?: string; email?: string }> {
+): Promise<{
+  ok: boolean;
+  status: number;
+  error?: string;
+  email?: string;
+  name?: string;
+  role?: AdminRole;
+}> {
   if (!env.DB) {
     return { ok: false, status: 500, error: "Cloudflare D1 database (DB) not configured." };
   }
@@ -189,5 +261,11 @@ export async function isAdminAuthorized(
     };
   }
 
-  return { ok: true, status: 200, email: check.email };
+  return {
+    ok: true,
+    status: 200,
+    email: check.email,
+    name: check.name || "Admin",
+    role: check.role || "admin",
+  };
 }

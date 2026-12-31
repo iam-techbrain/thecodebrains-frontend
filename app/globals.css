@@ -160,3 +160,49 @@
 .animate-marquee-worldwide:hover {
   animation-play-state: paused;
 }
+
+/* Admin Console Dark (Black) Theme */
+.tcb-admin-dark {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+.tcb-admin-dark aside,
+.tcb-admin-dark header,
+.tcb-admin-dark footer {
+  background-color: #09090b !important;
+  border-color: #27272a !important;
+  color: #e4e4e7 !important;
+}
+.tcb-admin-dark .bg-white,
+.tcb-admin-dark .bg-slate-50,
+.tcb-admin-dark .bg-zinc-50\/40,
+.tcb-admin-dark .bg-\[\#fafafa\] {
+  background-color: #111113 !important;
+  color: #f4f4f5 !important;
+}
+.tcb-admin-dark .border-slate-200,
+.tcb-admin-dark .border-zinc-200,
+.tcb-admin-dark .border-zinc-200\/90,
+.tcb-admin-dark .border-zinc-200\/80 {
+  border-color: #27272a !important;
+}
+.tcb-admin-dark .text-slate-950,
+.tcb-admin-dark .text-slate-900,
+.tcb-admin-dark .text-zinc-950,
+.tcb-admin-dark .text-zinc-900,
+.tcb-admin-dark .text-zinc-800 {
+  color: #f4f4f5 !important;
+}
+.tcb-admin-dark .text-slate-700,
+.tcb-admin-dark .text-slate-600,
+.tcb-admin-dark .text-zinc-700,
+.tcb-admin-dark .text-zinc-600 {
+  color: #a1a1aa !important;
+}
+.tcb-admin-dark input,
+.tcb-admin-dark select,
+.tcb-admin-dark textarea {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+  color: #f4f4f5 !important;
+}

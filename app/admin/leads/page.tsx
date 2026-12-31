@@ -17,12 +17,21 @@ import {
   exportLeadsCsv,
   formatAdminDate,
   STATUS_OPTIONS,
+  type AdminRole,
   type LeadRecord,
   type LeadStatus,
 } from "@/lib/adminTypes";
 import { useCachedLeads } from "@/lib/useAdminCache";
 
-function LeadsContent({ token, email }: { token: string; email: string }) {
+function LeadsContent({
+  token,
+  email,
+  role,
+}: {
+  token: string;
+  email: string;
+  role: AdminRole;
+}) {
   const { leads, setLeads, isFetching, error, setError, refresh } = useCachedLeads(
     token,
     email
@@ -392,6 +401,7 @@ function LeadsContent({ token, email }: { token: string; email: string }) {
         lead={selectedLead}
         token={token}
         email={email}
+        canSendEmail={role === "super_admin"}
         onClose={() => setSelectedLead(null)}
         onStatusUpdated={(id, nextStatus) => {
           setLeads((prev) =>
@@ -415,7 +425,9 @@ export default function AdminLeadsPage() {
       title="All Leads"
       subtitle="Manage client inquiries, follow-ups, and email replies"
     >
-      {({ token, email }) => <LeadsContent token={token} email={email} />}
+      {({ token, email, role }) => (
+        <LeadsContent token={token} email={email} role={role} />
+      )}
     </AdminShell>
   );
 }

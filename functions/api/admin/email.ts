@@ -76,6 +76,13 @@ export async function onRequestAdminEmail(context: {
   }
 
   if (request.method === "POST") {
+    if (auth.role !== "super_admin") {
+      return jsonResponse(
+        { success: false, error: "Only Super Admins can send emails to clients." },
+        403
+      );
+    }
+
     try {
       const body = (await request.json().catch(() => ({}))) as {
         leadId?: string;

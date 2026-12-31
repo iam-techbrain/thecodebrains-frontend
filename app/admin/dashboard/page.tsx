@@ -25,12 +25,21 @@ import LeadDetailModal from "@/components/admin/LeadDetailModal";
 import {
   formatAdminDate,
   STATUS_OPTIONS,
+  type AdminRole,
   type LeadRecord,
   type LeadStatus,
 } from "@/lib/adminTypes";
 import { useCachedLeads } from "@/lib/useAdminCache";
 
-function OverviewContent({ token, email }: { token: string; email: string }) {
+function OverviewContent({
+  token,
+  email,
+  role,
+}: {
+  token: string;
+  email: string;
+  role: AdminRole;
+}) {
   const { leads, setLeads, isFetching, error, refresh } = useCachedLeads(token, email);
   const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
 
@@ -377,6 +386,7 @@ function OverviewContent({ token, email }: { token: string; email: string }) {
         lead={selectedLead}
         token={token}
         email={email}
+        canSendEmail={role === "super_admin"}
         onClose={() => setSelectedLead(null)}
         onStatusUpdated={(id, nextStatus: LeadStatus) => {
           setLeads((prev) =>
@@ -396,8 +406,10 @@ function OverviewContent({ token, email }: { token: string; email: string }) {
 
 export default function AdminOverviewPage() {
   return (
-    <AdminShell title="Overview" subtitle="Welcome back, Afzal Alam">
-      {({ token, email }) => <OverviewContent token={token} email={email} />}
+    <AdminShell title="Overview" subtitle="Welcome back">
+      {({ token, email, role }) => (
+        <OverviewContent token={token} email={email} role={role} />
+      )}
     </AdminShell>
   );
 }

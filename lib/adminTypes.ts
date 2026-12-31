@@ -57,8 +57,11 @@ export const STATUS_OPTIONS: {
   },
 ];
 
+export type AdminRole = "super_admin" | "admin";
+
 export const SESSION_KEY = "tcb_leads_admin_token";
 export const SESSION_EMAIL_KEY = "tcb_leads_admin_email";
+export const ADMIN_THEME_KEY = "tcb_admin_theme";
 
 export function formatAdminDate(iso: string): string {
   try {
