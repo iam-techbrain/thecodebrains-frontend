@@ -95,7 +95,7 @@ export async function onRequestAdminAuth(context: {
     if (action === "request_otp") {
       if (!env.BREVO_API_KEY?.trim()) {
         return jsonResponse(
-          { success: false, error: "BREVO_API_KEY is not configured in Cloudflare." },
+          { success: false, error: "Email verification service is currently unavailable." },
           500
         );
       }
